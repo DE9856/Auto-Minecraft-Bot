@@ -11,6 +11,7 @@ const path = require('node:path')
 const mineflayer = require('mineflayer')
 const { pathfinder } = require('mineflayer-pathfinder')
 const { observe } = require('./observe')
+const { status } = require('./status')
 const { execute } = require('./execute')
 const { setupMovements } = require('./primitives')
 const { createPerception } = require('./perception')
@@ -172,6 +173,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (!connected) {
       return send(res, 503, { error: 'Bot is not connected to the Minecraft server' })
+    }
+    if (req.method === 'GET' && url === '/status') {
+      // facing, armour, air, XP, day: for the command page only (docs/interface.md §1); /observe is unchanged
+      return send(res, 200, status(bot))
     }
     if (req.method === 'GET' && url === '/observe') {
       return send(res, 200, observe(bot, { radius: OBSERVE_RADIUS, perception }))
