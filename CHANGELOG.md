@@ -1102,3 +1102,204 @@ The code changed between these runs (each fix was tried on the next one), so thi
 **Still open:** deserts are much better but not solved. On 13579 the unarmed bot was killed by drowned near a river (twice, in daylight) and by zombies at night, and after respawning it starts the search for trees again.
 
 The bot changes (`bot/src/`) and the parsing fix also change what the 8 reported configs would do if run again. Their settings are unchanged, but the code fingerprint is new.
+
+
+## 42. 2026-12-13: checking §40–41 on Linux, and a controlled `full` vs `efficient` queue
+
+**Why.** The §41 results were measured with a different model (`qwen3.5:4b`), with the code changing between runs, and one run per seed. The `bot/src` fixes also change what `full` does, so the reported `full` runs (code `5d25f973fde7`) can't be compared with `efficient` on the new code.
+
+**Quick check (Fedora, `qwen3:4b-instruct`, image rebuilt).**
+- `efficient`, seed 12345, budget 20 (`eval/results/smoke-20261213_efficient`): 11/11 tasks (up to a stone pickaxe, 3 spare stone pickaxes, a furnace), 20/20 programs from templates, 0 LLM calls, 2.8 min, no errors or deaths.
+- The model's JSON-actions path, tried by hand on 3 made-up failures (no coal to smelt, no cobblestone for a stone pickaxe, a failed place while mining iron): every reply was valid JSON and compiled (~250 prompt and ~24 reply tokens per call). But all three answers were "explore", even where "mine cobblestone" was the obvious fix. In this mode the templates do the work, and the model adds little.
+- 102 tests pass.
+
+**Queue started 14:39** (`queue-20261213.log`, code `df7f170999d4`, commit dc25f1f): `full` then `efficient`, seeds 12345, 67890, 24680, 13579, 97531, budget 150, 90 min per run, both with `qwen3:4b-instruct`. Both configs run the same code, so the difference between them is the templates, the tech-tree curriculum, the JSON actions and the skill library being off. Results: `eval/results/20261213-*_full` and `eval/results/20261213-*_efficient`. Code frozen until it finishes.
+
+**Interrupted 15:26:** the laptop's battery ran out (no clean shutdown in the journal; 4% on reboot). The queue died 47 min into run 1/5 (`full`, seed 12345, 13 successes so far), so `eval/results/20261213-143912_full` is incomplete and must not be analysed. The §44 UI work had finished (15:17) and is intact; 118 tests pass after the reboot. Restart the queue only with the charger plugged in.
+
+**Restarted 15:47** (charger plugged in): the partial folder is now `eval/results/superseded-20261213-143912_full`; Ollama started by hand (`~/ollama.log`); same command, same code `df7f170999d4`. Log `queue-20261213b.log`, results `eval/results/20261213-154740_full` then `…_efficient`. Ends by about 07:00 on 2026-12-14 at most (10 runs × 90 min).
+
+
+## 43. 2026-12-13: a page for telling the bot what to do (`ui/`)
+
+**Why.** To give the bot commands like "go mine diamonds" by hand, not only through the curriculum or `--task "1 diamond"`.
+
+**What.** `.venv/bin/python -m ui.server`, then http://127.0.0.1:8765:
+- **Start/Stop world:** pick a seed (and "fresh world"). It uses `scripts/play.py`'s world setup, so it gets its own ports (25575, bridge 3055), world folder and container (`craftmind-bot-play-3055`), the same Docker sandbox, and never touches the experiment runner's server or bot.
+- **Commands:** `ui/commands.py` reads what you type into one "obtain N item" task. Simple rules first (plurals, numbers like "a stack of", "mine iron" → raw_iron, "smelt iron" → iron_ingot, "wood" → oak_log, ore → its drop); anything else goes to the model, held to a JSON schema. The item must be in the game data either way. You see the task (count, item, budget, efficient/full) and can change it before Go.
+- **Running:** `agent.main --task "<count> <item>" --budget <n>` with the efficient (default) or full config; logs in `logs/ui-*`. The page streams the agent's output and shows health, food, position, biome, held item and inventory every 3 s. Stop asks the agent to finish its current program (SIGTERM, as the runner's time limit does); a second press kills it.
+- Only listens on 127.0.0.1, one task at a time.
+
+`scripts/play.py`: its server and bot setup moved into a `World` class (start/stop/env) so the page can reuse it. The CLI works as before.
+
+Nothing in `agent/` or `bot/src` changed, so the code fingerprint (and the §42 queue) are unaffected. 16 new tests (`tests/test_ui.py`): the command rules, the model fallback (an answer that isn't an item is refused), and the HTTP API without a world. 118 tests pass. Checked in the browser without a world. **Not yet tried with a live world:** that waits until the §42 queue is done, so it doesn't compete with the queue's runs for CPU.
+
+
+## 44. 2026-12-13: command UI redesign
+
+**Why.** The first page (§43) worked but looked like a developer prototype: a log panel, an empty side panel, and a dash for an empty inventory. The user asked for a full redesign as a polished interface for an agent in a Minecraft world, using only real data.
+
+**What the page is now** (`ui/index.html`, one file, no build step):
+- **Top bar:** brand mark, and a connection pill whose states (offline, connecting, online, running, bot stopped) all come from `/api/state`. While a world runs, the seed and version are shown in place of the seed controls. Start world turns into Stop world.
+- **Conversation:** your command, then CraftMind's reply with the task it read (with the item's sprite) and a confirm form (count, item, budget, mode). After Go, the same message turns into a run card built from the agent's real output (`plan:`, `- step`, `replan:`, `rest (...)`, `=> SUCCESS/FAILED`, `Done:`). It shows a checklist of steps (done, running, re-planned, skipped), each with its item sprite; rests and new skills where they happened; the result with the agent's own program count and time; and the raw lines under "Technical details". The composer has suggestions; Enter sends, Shift+Enter makes a new line. A reloaded page rebuilds the conversation from the server's event backlog.
+- **Surroundings:** a top-down map drawn from `/observe`. It shows chunk lines, the bot's trail, mobs (hostile, animal, player), dropped items as their sprites, and crafting tables and furnaces (pointed to from the edge when off the map). Designed states for an offline world, a world starting (with the server's progress messages) and a failed start. Under the map is the session history; click a task to scroll to it.
+- **Status panel:** health and hunger as the game's own heart and hunger icons, the activity (current step and how long it has been running), position, biome, time of day on the game's clock item (the right one of its 64 frames), dimension, held item, and a 9-column inventory with sprites, counts, the held item outlined, and tooltips.
+- **Layouts:** three columns at 1280 px and wider; from 900 to 1279 px, chat plus a side column (map, then status, then history); below 900 px, Chat, World and Bot tabs.
+- Motion only where something changes: messages and steps come in, bars and numbers ease to new values, the map glides to the new position, and changed hearts pop. Everything respects reduced motion.
+
+**Assets:** Minecraft's textures come from the bot's own `prismarine-viewer` dependency (1.21.1: items, blocks, HUD sprites); nothing is downloaded. The fonts Geist and IBM Plex Mono (OFL, from their official GitHub releases, about 170 KB, with licences) are in `ui/fonts`, with the user's OK.
+
+**Server (`ui/server.py`), additions only:** `/tex/item/<name>.png` (an item sprite, else its block's face) and `/tex/hud/<name>.png` (names checked against `[a-z0-9_]`), and `/fonts/*.woff2`. `/api/run` also takes the typed `text` and sends it to the page as a `command` event. No endpoint changed.
+
+**Process:** the impeccable design skill (PRODUCT.md, direction brief in `.impeccable/surfaces/`, quality checklist, detector, independent finish review). The review found 8 fixes, all applied: durations from the agent's own numbers (the browser's clock gave 0 s), a clipped status pill on phones, an off-palette tooltip, map labels under the vignette, the composer misaligned on phones, the vitals below the fold on tablets, raw item names in steps, and a repeated rest reason. My own checks found 3 more: a CSS rule overriding `hidden`, the page instead of the chat scrolling on phones (so the chat didn't follow new messages), and confirm fields too tall on phones.
+
+**Tested:** 118 tests pass. The page was checked in the browser at 1440, 900, 820 and 390 px. Since no world can run while the §42 queue does, a run and an observation were fed to the page in a test tab only, in the agent's real output format; nothing like that is in the page. **Not yet tried with a live world.**
+
+
+## 45. 2026-12-13: command UI, refinement pass 2
+
+**Why.** The user liked the §44 direction but found the page empty and static. At 1920 px the conversation was a 1200 px column holding a 720 px thread, the map was a 400 px square, and the bot panel was cramped. They asked for a refinement, not a restart: new proportions, a compact empty state, the world as a visual feature, readable telemetry, a tighter inventory, clearer type, and restrained motion, with no invented data. (The two screenshots they attached were of other products, a hosting panel's world map and a chat app, so the live page was the reference.)
+
+**What changed (`ui/index.html`; `DESIGN.md` updated to match):**
+- **Proportions:** columns are `minmax(520px, 1fr) | clamp(340px, 25vw, 500px) | clamp(300px, 19.5vw, 380px)`, about 56 / 25 / 19% at 1920 px. The thread and composer are 800 px wide.
+- **Empty conversation:** a compact start in place of the large welcome. It has a wood → stone → iron → diamond "tech ladder" of the game's own sprites, the greeting, the three steps in a row, and "Try one": six example commands, each showing what `ui/commands.py`'s rules read it as (checked with `parse_rules`: "Gather wood" → 8 oak log, …). The composer's chips stay hidden until the first message.
+- **Conversation:** CraftMind's messages have an avatar (the brand block). The run card shows "n of m steps" and a 2 px progress bar under its head (moss, red on failure, sand when stopped), counted from the agent's own `- step` lines.
+- **World column:** a head with a live tag and a Near / Area / Wide range control (12, 24 or 48 blocks). While a world runs, the map grows to fill the column; offline it's a fixed 360 px. The map now shows chunk coordinates on its edges, a dashed ring at 16 blocks (how far the bot observes), the nearest seen ore and log blocks as their textures (from `nearby_blocks`), red halos and labels on hostile mobs, a scale that follows the range, and the legend on the map. A new "Seen nearby" list shows the blocks the bot has seen within 16 blocks, ores and logs first. The observation has no terrain grid or screenshots, so there is no terrain view: everything drawn comes from `/observe`.
+- **Bot panel:** health and hunger values in 20 px mono, with the sprites at 20 px. A "Now" block shows the state, the time on the current step, the step, the task, and a steps meter. X, Y and Z are three readouts. An "In hand" well shows the held item. The inventory shows only as many 9-slot rows as it needs; empty slots recede, and a slot whose count changed flashes once.
+- **Motion:** the step progress bars ease, the map's size eases when a world starts or stops, the inventory flashes on change, and messages enter a little more slowly. All of it is off under reduced motion.
+
+**Tested:** 118 tests pass. Checked in a headless browser at 1920×1080, 1440×900, 1024×768 and 390×844 (Chat, World and Bot tabs), offline, running, done and confirm states. As in §44, a run and an observation were fed to a test tab in the agent's real output format; the page contains no such data. Fixed during the checks: the example rows inherited the step-list styles, an empty "Now" printed `null`, the step count wrapped, the legend covered the scale and too much of the tablet map, and the run header was cramped on phones. **Still not tried with a live world** (the §42 queue is running).
+
+
+## 46. 2026-12-13: command UI as a map-centred control centre (terrain, click-to-walk, task queue)
+
+**Why.** The user asked for a full product redesign: a three-panel command centre with a large, live, interactive map of the real world as the centrepiece; chat on the left as the main way to give and follow tasks; vitals on the right. The map should support click-to-navigate, and chat and map should work together. No fake data, and no static or generated pictures in place of the world.
+
+**Audit first: what the backend could and couldn't do.** The page had no terrain renderer (the old map drew only `/observe` data on a dark grid). The bot's observation has no terrain, facing, armour, oxygen or XP, and nothing reports the pathfinder's route. But (1) the play world's region files are on disk and the page's server owns the Minecraft server's stdin (it can `save-all`), and (2) the bridge's `/execute` runs the bot's own `moveTo(x, y, z)` (pathfinder). So terrain and walking could be built for real without touching `bot/src`, which stays frozen while the §42 queue runs.
+
+**New: `ui/terrain.py`** (standard library only). It reads Anvil region files (NBT, zlib, packed long arrays). For each column it takes the top block from the `MOTION_BLOCKING` heightmap and the water depth from `OCEAN_FLOOR`, and colours the column with Minecraft's map palette. Chunks are cached by region-file mtime, and only saved, fully generated chunks are returned, so unexplored areas stay dark. It can also find the nearest forest, water, sand or snow in the explored area. On the saved world `server/world-seed24680` it read 620 chunks in 1.2 s (7 ms cached).
+
+**Server (`ui/server.py`), additions:**
+- `POST /api/terrain` returns the chunks in a box that the page doesn't already have, and asks the server to `save-all` at most every 20 s. `GET /api/column` returns one column.
+- `POST /api/navigate` and `/api/navigate/cancel` run a walk: `moveTo(x, y, z, 2)` through `/execute`, 20 s per program, repeated until the bot is within 3 blocks. A walk fails, with the reason, if the pathfinder finds no way, the bot dies, it stops getting closer three times in a row, or 15 minutes pass. Cancel takes effect after the current 20 s move. Progress (distance, position) goes to the page as `nav` events. Nothing reports success unless the bot is really there.
+- A **task queue**: while the bot is busy (agent task or walk), new tasks wait their turn and start when the current one ends. `POST /api/queue/remove` takes one off. Stopping the world clears the queue.
+- **Home and waypoints** are saved per world in `logs/ui-places.json` (`GET/POST /api/places`).
+- `/api/parse` now returns `{"tasks": [...]}`. `ui/commands.py` reads movement: coordinates ("go to 120 64 -30", or "walk to 10 -20", which takes y from the terrain), "return to base" / "go home", "go to the forest / lake / beach / snow" (the nearest one in the explored map), and saved waypoint names. It splits "gather 16 oak logs and return to base" into two tasks. Requests it can't do ("find a village", "explore the area") get a clear refusal that says what it can do, instead of a guess.
+
+**Page (`ui/index.html`, rewritten around the map):**
+- **Layout:** chat about 25%, map about 57%, bot about 18% at 1920 px. From 900 to 1279 px the bot panel slides in (with a health and hunger chip on the map); below 900 px there are Map, Chat and Bot tabs.
+- **Map:** the real terrain, shaded like the in-game map. Drag to pan, wheel or +/− to zoom around the cursor, arrow keys, Near/Area/Wide, Follow the bot, and a layers panel (mobs, items, ores, stations, places, trail, grid). There's a hover readout with x, z, y and the top block, and chunk coordinates on the edges. The bot has a heading wedge worked out from its movement (labelled as such). Clicking a block opens actions: Navigate here (or "Queue a walk here"), Save as waypoint, Set as home, Delete waypoint. These are disabled with a reason on unexplored blocks. A walk shows its target flag and a straight dashed line, labelled as straight because the real route isn't reported.
+- **Chat:** the confirm card handles several tasks (a walk shows its target and "Show on map", and a chat walk previews its target on the map). Task cards (get and walk) collapse and show states (Planning, Running, Stopping, Done, Arrived, Failed, Cancelled, Queued), progress bars, and timers. A Tasks drawer shows Now, Queued and Finished. Walk cards show the target, distance and moves, and have Cancel and Show on map.
+- **Bot panel:** World and Bot connection status (Bot shows "Not responding" if `/observe` fails or is more than 10 s old), plus the vitals, Now, Position, Inventory and Seen nearby from §45.
+- **Motion:** the camera glides, the target ring breathes while a walk is live, the drawer and cards expand and collapse, panels and toasts come in, and progress bars ease. All of it is off under reduced motion, and the map redraws only when something changes.
+
+**Missing integrations (they would need `bot/src` changes, frozen while experiments run):**
+- facing direction (yaw) in `/observe`
+- the pathfinder's planned route
+- armour, oxygen and XP in `/observe`
+- a way to interrupt a running program from outside (so cancelling a walk waits for the current 20 s move)
+- "paused" tasks: the agent can't pause; there is only stop
+
+Searching for villages or structures, or exploring, is not something the agent does.
+
+**Tested:** 133 tests pass, 15 of them new: movement parsing and splitting; the API without a world; a region file the test builds itself (terrain colours, columns, unexplored chunks, already-known chunks skipped); walks against a fake bridge (arrives, "No path" reported, stuck reported); and the queue. Checked in a headless browser at 1920, 1440, 1100 and 390 px with no console errors: offline, a run, a queued walk that starts when the run finishes, a map selection, the Wide range and the layers panel, the slide-in bot panel, and the phone tabs. As before, the running states were fed to a test tab; its terrain came from the saved experiment world `world-seed24680` through a test-only helper (`logs/ui-dev/terrain_fixture.py`, not part of the page). Fixed during the checks: `null` printed in the Tasks label and the block panel, a grid that looked like graph paper at Area, labels clipped at the map's edge, and pointer capture failing on synthetic clicks. **Not yet tried with a live world:** that waits for the §42 queue (still running), and needs Docker, the bot and the play server.
+
+
+## 47. 2026-12-13: Forest & Emerald visual identity
+
+**Why.** The user found the §46 command centre too much like a generic grey developer dashboard. They asked for a premium visual identity, "Forest & Emerald": forest-green surfaces, emerald, teal and amber accents with one meaning each, real Minecraft assets and restrained pixel details, and better motion. The layout, the real data and every working feature had to stay. Three generated concept images were given as inspiration only. They show things the backend doesn't report (facing, armour, day count, structures), and none of that was copied.
+
+**Audit.** The bot's `prismarine-viewer` package ships the HUD sprites (hearts, hunger, and armour, air and XP too), item and block textures, and the mobs' own skins (`entity/`). Telemetry is unchanged since §46: `/observe` still has no armour, oxygen, XP or facing, so those sprites aren't shown (a missing integration, as listed in §46).
+
+**What changed.**
+- **Tokens** (`ui/index.html`; `DESIGN.md` Colors replaced): the palette from the brief, adjusted for contrast (tertiary text raised to `#8a978a` so small labels pass 4.5:1 on the panels). One meaning per accent: emerald for running, teal for planning and walking, amber for waiting, home and targets, moss for done, the primary action and the bot, red for failure, grey for cancelled. Every colour hard-coded in the canvas moved too.
+- **Frame:** the three panes are framed panels (12 px corners, 8 px apart) on the forest ground. A 3 px strip of the grass block's own texture runs under the top bar; that's the one block motif in the chrome. Offline, the map shows the moss block texture, dimmed under a vignette (no fake terrain), behind the start panel.
+- **Game sprites as section icons:** a book and quill (Conversation), a filled map (World), an armour stand (Bot), a compass (Position), a bundle (Inventory), a spyglass (Seen nearby), the live clock (Now), a sapling (Biome), and grass, netherrack or end stone for the real dimension. Inventory slots and the in-hand well are bevelled like the game's (dark top-left edge, light bottom-right).
+- **Chat:** CraftMind's replies sit in emerald-tinted bubbles. Running cards get an emerald border and glow ring (teal for walks), queued cards a dashed border, and every state pill uses its semantic colour. The "Try one" rows are filled surfaces with larger sprites.
+- **Map:**
+  - Mobs are drawn as their real faces, cut from their skins (zombie, husk, drowned, skeleton, stray, creeper, spider, cave spider, enderman, cow, pig, sheep, chicken; others stay dots), framed red for hostile and light for animals.
+  - The bot is an emerald arrow along its heading (a diamond before it has moved), in a ring, and it eases between observations instead of jumping.
+  - Home is an amber tile, a walk's target an amber pin with a breathing ring, waypoints teal diamonds, and the route line teal and marching (it's still a straight line, labelled as such).
+  - Picking a block sends out a ripple.
+  - A map key along the bottom; the top-left readout shows the bot's x, y, z and biome, or the pointer's while it hovers; a north chip; a "Click the map to pick a spot" hint until the first pick.
+  - The terrain wash is lighter (8%), so the real terrain is more vivid.
+- **Server:** `/tex/entity/<name>.png` serves mob skins, with names checked so nothing outside the texture folder can be read.
+
+**Tested:** 134 tests pass (new: the texture routes refuse paths outside the texture folder). Checked in a headless browser at 1920, 1180 and 390 px, offline and live, with no console errors. As in §46, the live states were fed to a test tab, with terrain from the saved experiment world through the test-only helper, which is stopped again. Fixed during the checks: the target's and home's labels stacked up when walking home, the north chip collided with edge labels, and the bot's connection label wrapped. **Still not tried with a live world** (the §42 queue is running).
+
+
+## 48. 2026-12-13: the bot reports facing, armour, air, XP and the day; structures from the server
+
+**Why.** The user asked for the missing integrations listed in §46–47: armour, the day count, and structures ("from a seed map"), plus whatever else is needed.
+
+**How, given the running queue.** `bot/src` is part of the experiment fingerprint (`eval/run_experiment.py`, `code_fingerprint`), and the `efficient` half of the §42 queue hasn't started yet. Editing `bot/src` in place would give it a different fingerprint from `full`. So the bot changes are on the branch **`bot-status`** in a separate git worktree (`../craftmind-bot-status`, commits `2bbd689` and `c7315b1`), to be merged, and the bot image rebuilt, after the queue finishes. The page works with either bot: with the old one, these rows stay hidden and a short note says why.
+
+**Bot (branch `bot-status`):**
+- New `GET /status` (`bot/src/status.js`): yaw and pitch, armour points (vanilla values per piece) and the pieces worn, oxygen (0–20), XP (level, points, progress), the day (`bot.time.day`), time of day, game mode and username. It is a separate endpoint on purpose: `/observe` is unchanged, so the agent's prompts and the verifier see exactly what they did in the 40 reported runs.
+- New primitive `moveToXZ(x, z, range)` (mineflayer-pathfinder's `GoalNearXZ`, which the bot already used internally). It walks to a column whose height isn't known, such as a located village hundreds of blocks away. The agent's prompts don't mention it.
+- `docs/interface.md` documents both.
+
+**Structures come from the server, not a seed-map library.** A seed-map library (cubiomes) is C code that would need compiling and matching to 1.21.1. The game server already knows where its structures are: the page's server sends `execute at <bot> run locate structure <type>` on the console it owns and reads the answer ("The nearest minecraft:village_plains (#minecraft:village) is at [x, ~, z] (N blocks away)") from the server log. That's the real answer for this seed, measured from the bot. Twelve kinds are supported: village, mineshaft, ruined portal, shipwreck, ocean ruin, desert and jungle temples, igloo, witch hut, pillager outpost, trial chambers and stronghold. Located structures are saved with the world's places.
+
+**Page and server (`ui/`):**
+- `/api/status` passes `/status` through. `/api/locate` runs the locate.
+- Walks to unexplored spots use `moveToXZ` (refused with a clear reason on a bot without it), and arrival is judged on x and z.
+- The parser understands "find a village", "go to the nearest stronghold", "where is the nearest shipwreck"… and makes them a walk you confirm: "the nearest village, 321 blocks away (located by the server)". "Explore" is still refused honestly.
+- **Bot panel:** armour as the game's armour icons with points, air bubbles (full and bursting, only when short of air), an XP bar from the game's own sprites with the level, and "Day 4 · 19:12" on the Time row.
+- **Map:** the arrow follows the bot's reported yaw (movement is only the fallback). Located structures are drawn as item tiles with a blue frame (a bell for a village, an eye of ender for a stronghold, a cauldron for a witch hut…), pinned to the edge with their distance when off-screen, with their own layer toggle. The layers panel has "Find the nearest" with a structure list.
+
+**Tested:** 135 tests pass. New tests cover structure parsing ("Find food" is still an item), `locate` against a fake server console that answers in the server's log format (found, not found, unknown kind; the exact console command is checked), places keeping located structures, and a walk to an unexplored spot refused on a bot without `moveToXZ`. On the branch, `node --check` passes and `status()` was run on a stand-in bot (iron helmet, diamond chestplate, leather boots: 11 points). The page was checked in a headless browser with a `/status` reply in the bridge's format and one located village (test tab only).
+
+**After the queue finishes:**
+1. Merge `bot-status` into master.
+2. Rebuild the image (`./scripts/start_bot.sh --build`).
+3. Try `/status`, `moveToXZ` and `locate` with a live world.
+
+`locate` itself needs no bot change, but it hasn't run against a real server yet, so the exact wording of its answer is still to be confirmed. The parser accepts both orders of id and tag, and the test uses the 1.21 wording.
+
+
+## 49. 2026-12-13: "Reveal terrain": the server generates the map ahead of the bot
+
+**Why.** The user asked about making the map more accurate with Chunkbase's seed map. We decided against Chunkbase:
+- it has no API (scraping is against its terms)
+- it only predicts biomes and structures from the seed, while the map already shows real terrain from the region files and real structures from the server's `locate`
+- it would make the page depend on an outside website
+
+What a seed map adds is coverage of unexplored areas, so the page now asks the Minecraft server to generate the real terrain there.
+
+**How (`ui/server.py`, play world only; nothing in `bot/src`).** `POST /api/reveal {x, z, radius}` covers a square of 256, 512 or 768 blocks around the map's centre:
+- The square is split into tiles of at most 16 × 16 chunks (`forceload`'s limit of 256).
+- Tiles already in the region files are skipped.
+- For each tile, the server gets `forceload add`, and the page's server waits for the "Marked … to be force loaded" reply (a refusal such as "Too many chunks" fails the reveal with the server's own words).
+- Every 3.5 s it sends `save-all` and counts the tile's chunks in the region files, until all are there (2 minutes at most per tile).
+- Then it sends `forceload remove`, which is always sent, even after a refusal or a timeout, so no chunk stays loaded.
+- Progress goes to the page as `reveal` events; `/api/reveal/cancel` stops after the current tile, and stopping the world cancels it too.
+- Console writes are now serialised (`console_lock`), because save-all, locate and reveal can overlap.
+
+The world generator makes exactly the chunks the bot would later find. The bot learns nothing from it, because its perception is unchanged.
+
+**Page:** "Reveal terrain" in the layers panel (with the size), a progress bar at the top of the map (chunks done out of total, Cancel), a dashed amber outline around the area being generated, and the terrain refreshing every 2.5 s as chunks arrive. Also fixed: a `/status` reply without the bot's fields was shown as "armour 0, level 0" (now it counts as no status), and the Tasks summary no longer wraps.
+
+**Tested:** 136 tests pass. The new test drives a fake server console that answers `forceload` in the server's log format. It checks the tiles sent, that an already generated tile is skipped, that every tile is released (also after a refusal), the progress count, the refusal message, and that an unsupported size is refused. The page was checked in a headless browser with reveal events (test tab only). **Not yet tried on a live server:** the exact reply wording and how long generation takes still need checking once the §42 queue is done.
+
+
+## 50. 2026-12-13: "Watch in Minecraft" button
+
+**Why.** The user wanted a clear way to see which server to join in Minecraft to watch the bot. The address was only a small "Join localhost:25575" in the top bar, and it was hidden below 1280 px.
+
+**What (`ui/index.html`).** A "Watch in Minecraft" button (spyglass sprite) in the top bar while a world is starting or live; on phones it shows only the icon. It opens a panel with:
+- the address (`localhost:<port>`) and a Copy button (it selects the address if the clipboard is blocked)
+- the three steps in Minecraft: Java Edition with the world's version, Multiplayer → Direct Connection, Join Server
+- the bot's in-game name (from `/status` when the bot reports it, else the default `CraftMindBot`), the seed and the version
+- a note: it only works from this computer (the play server listens on 127.0.0.1), and it's in offline mode, so any launcher and name works
+
+Everything comes from `/api/state`. The panel closes on Escape or a click outside. Checked in a headless browser at 1440 and 390 px. 136 tests pass.
+
+
+## 51. 2026-12-13: first live start found a Linux bug; branch `ui-command-center` for testing on Windows
+
+**The first live start of the page's world failed:** "the bot was not ready within 120 s". `scripts/play.py` set `server-ip=127.0.0.1`, but on Linux the bot's container reaches the host through the docker0 bridge (`host.docker.internal` = 172.17.0.1), so its connection was refused. (It was written on Windows, where Docker Desktop routes to the PC's loopback.) The experiment runner works because its server listens on every interface. That would expose an offline-mode server to the local network, so `play.py` doesn't copy it: `server_host()` returns docker0's address on Linux, which only this PC and its containers can reach, and 127.0.0.1 elsewhere. `World.join_address` gives what to type in Minecraft (`172.17.0.1:25575` on Linux, `localhost:25575` on Windows), and the page shows it: in the Watch panel, the top bar and the "World ready" message (`/api/state` `join`). Not yet retried live.
+
+**The live test then stopped:** with the queue's model server (4.4 GB) and browsers running, only 2.1 GB of memory was free and 6.5 GB of swap was in use. A second world (about 2 GB) would have slowed the queue's runs. The user chose to test on their Windows laptop instead, where there's no queue, so the bot changes can be tested too.
+
+**Branch `ui-command-center`** (pushed to origin): the bot commits from `bot-status` (§48) plus the page work of §43–51, and `docs/ui_windows_test.md`, a hand-off for a Claude session on that laptop (setup, the ten things to test in order, where to look when something breaks). The commit was made in the `../craftmind-bot-status` worktree, so the folder the queue runs from stays on `master` and unchanged (its fingerprint is unaffected). Left out: the queue's results in progress, `skills/library/index.json` (runtime), and the design review screenshots. 136 tests pass on the branch.

@@ -121,6 +121,14 @@ To watch, join `localhost:25575` from Minecraft of the same version (any launche
 
 To make each remaining call cheaper, start Ollama with `OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_NUM_PARALLEL=1 ollama serve` (less GPU memory).
 
+**Telling the bot what to do** (a local page; CHANGELOG §43):
+
+```bash
+.venv/bin/python -m ui.server        # then open http://127.0.0.1:8765
+```
+
+Start a world from the page, then type a command ("go mine diamonds", "make 2 iron pickaxes", "go to the forest", "return to base", or two at once: "gather 16 oak logs and return to base"). Items become "obtain N item" tasks (simple rules first, then the model) run with `agent.main --task`; walks run the bot's `moveTo` through the bridge. You check each task before it runs, and tasks wait in a queue while the bot is busy. The live map in the middle shows the world's real terrain (read from its saved region files), the bot, mobs, ores and your home and waypoints; click a block to walk there, save it as a waypoint or set it as home. The world has its own ports (25575, 3055) and folder, so it doesn't touch the experiment runner's. Join `localhost:25575` to watch. (CHANGELOG §43–46.)
+
 **Analysis:**
 
 ```bash

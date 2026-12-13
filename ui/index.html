@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101712">
+<title>CraftMind</title>
+<link rel="icon" href="/tex/item/grass_block.png">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("/fonts/IBMPlexMono-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+/* ================================================================ tokens */
+:root {
+  /* Forest & Emerald */
+  --bg: #101712; --map: #0c120e; --surface: #18231c; --raised: #223128; --raised-2: #29372d;
+  --line: #263629; --line-strong: #34483a; --line-hover: #46604e;
+  --text: #e8f0e7; --text-2: #a8b5a8; --text-3: #8a978a;
+  --moss: #79c96f; --moss-hi: #90d886; --moss-ink: #0b1a0c; --moss-wash: rgba(121, 201, 111, .13);
+  --emerald: #43a879; --emerald-wash: rgba(67, 168, 121, .14);
+  --teal: #55b8a5; --teal-wash: rgba(85, 184, 165, .14);
+  --sand: #d5a653; --sand-wash: rgba(213, 166, 83, .14);
+  --red: #d96b63; --red-text: #f0a39b; --red-wash: rgba(217, 107, 99, .14);
+  --blue: #6ba9d6;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Plex Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1); --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --r: 8px; --r-sm: 6px; --r-pane: 12px; --nav-h: 56px; --head-h: 48px;
+  --float: 0 10px 30px -12px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .04) inset;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); overflow: hidden;
+  font: 400 14px/1.5 var(--sans); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(121, 201, 111, .32); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; border: 3px solid var(--bg); }
+:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; border-radius: 4px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ================================================================ controls */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px;
+  border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--raised);
+  color: var(--text); font-size: 13px; font-weight: 500; white-space: nowrap;
+  transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), transform .12s var(--ease), opacity .18s;
+}
+.btn:hover:not(:disabled) { background: var(--raised-2); border-color: var(--line-hover); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.primary { background: var(--moss); border-color: var(--moss); color: var(--moss-ink); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: var(--moss-hi); border-color: var(--moss-hi); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--raised); color: var(--text); }
+.btn.danger { color: var(--red); }
+.btn.danger:hover:not(:disabled) { background: var(--red-wash); border-color: rgba(217, 107, 99, .35); }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn.icon { width: 32px; padding: 0; }
+.btn.sm.icon { width: 28px; }
+.select {
+  appearance: none; height: 32px; padding: 0 28px 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+  background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23a7aaa2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--text); font-family: var(--mono); font-size: 12.5px; transition: border-color .18s;
+}
+.select:hover:not(:disabled) { border-color: var(--line-hover); }
+.select:disabled { opacity: .45; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 12.5px; color: var(--text-3); }
+.switch input { appearance: none; width: 28px; height: 16px; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .2s var(--ease); margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-2); transition: transform .22s var(--ease), background .2s; }
+.switch input:checked { background: var(--sand); }
+.switch input:checked::after { transform: translateX(12px); background: #fff; }
+.switch input:disabled { opacity: .45; cursor: default; }
+.field { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-3); }
+.state {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; flex: none;
+  font-size: 11.5px; font-weight: 500; background: var(--raised); color: var(--text-2); white-space: nowrap;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.state .mono { font-size: 11px; opacity: .85; }
+/* one colour per meaning: emerald working, teal planning and walking, amber waiting, green done, red failed, grey cancelled */
+.state[data-s="running"] { background: var(--emerald-wash); color: #6fd3a4; }
+.state[data-s="planning"], .card[data-kind="navigate"] .state[data-s="running"] { background: var(--teal-wash); color: #7fd6c5; }
+.state[data-s="done"], .state[data-s="arrived"] { background: var(--moss-wash); color: var(--moss-hi); }
+.state[data-s="failed"] { background: var(--red-wash); color: var(--red-text); }
+.state[data-s="queued"], .state[data-s="stopping"] { background: var(--sand-wash); color: var(--sand); }
+.state[data-s="stopped"], .state[data-s="cancelled"] { background: var(--raised-2); color: var(--text-2); }
+.spinner { width: 12px; height: 12px; border-radius: 50%; border: 1.6px solid rgba(67, 168, 121, .25); border-top-color: var(--emerald); animation: spin .8s linear infinite; flex: none; }
+.ring { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; }
+kbd { font: 500 10.5px/1 var(--mono); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); }
+.chipitem {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px 1px 4px; border-radius: 6px; vertical-align: -3px;
+  background: var(--raised); border: 1px solid var(--line-strong); font-weight: 500; white-space: nowrap;
+}
+.chipitem img, .chipitem svg.i { width: 16px; height: 16px; }
+.sprite-fallback {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; background: var(--line-strong);
+  color: var(--text-2); font: 600 8px/1 var(--mono); text-transform: uppercase;
+}
+
+/* ================================================================ top bar */
+nav.top {
+  height: var(--nav-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  padding: 0 14px 0 16px; background: var(--bg); position: relative; z-index: 20;
+}
+/* a 3px strip of the grass block's own top edge: the one block motif in the chrome */
+nav.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; opacity: .5;
+  background: url("/tex/item/grass_block.png") 0 0 / 12px 12px repeat-x; image-rendering: pixelated; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand b { font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
+.mark { width: 26px; height: 26px; flex: none; image-rendering: pixelated; }
+.status {
+  display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px 0 9px; margin-left: 6px; min-width: 0;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; color: var(--text-2); white-space: nowrap;
+  transition: color .3s var(--ease), border-color .3s var(--ease), background .3s var(--ease);
+}
+.status span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex: none; transition: background .3s var(--ease), box-shadow .3s var(--ease); }
+.status[data-s="online"] { color: var(--text); }
+.status[data-s="online"] .dot, .status[data-s="running"] .dot { background: var(--moss); box-shadow: 0 0 0 3px rgba(121, 201, 111, .18); }
+.status[data-s="running"] { color: var(--text); border-color: rgba(121, 201, 111, .3); background: linear-gradient(var(--moss-wash), var(--moss-wash)), var(--surface); }
+.status[data-s="connecting"] { color: var(--sand); }
+.status[data-s="connecting"] .dot { background: transparent; border: 1.5px solid var(--sand); border-right-color: transparent; animation: spin .9s linear infinite; }
+.status[data-s="error"] { color: var(--red-text); }
+.status[data-s="error"] .dot { background: var(--red); }
+.session { font-size: 12.5px; color: var(--text-3); white-space: nowrap; display: flex; gap: 16px; }
+.session b { color: var(--text-2); font-weight: 500; }
+.controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.controls .divider { width: 1px; height: 20px; background: var(--line); }
+.controls .setup { display: flex; align-items: center; gap: 10px; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.controls.live .setup { opacity: 0; transform: translateX(6px); pointer-events: none; visibility: hidden; transition: opacity .25s var(--ease), transform .25s var(--ease), visibility 0s .25s; }
+#botToggle { display: none; }
+.watch { position: relative; }
+.watch-pop { position: absolute; top: calc(100% + 8px); right: 0; width: 320px; z-index: 30; padding: 14px; display: grid; gap: 12px;
+  transform-origin: top right; animation: pop-in .18s var(--ease) both; }
+.watch-pop h3 { margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+.watch-pop h3 img { width: 20px; height: 20px; }
+.addr { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line-strong); }
+.addr b { flex: 1; font: 500 15px var(--mono); color: var(--text); letter-spacing: -.01em; }
+.watch-pop ol { margin: 0; padding: 0 0 0 18px; display: grid; gap: 4px; font-size: 12.5px; color: var(--text-2); }
+.watch-pop ol b { color: var(--text); font-weight: 500; }
+.watch-pop .facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12px; color: var(--text-3); }
+.watch-pop .facts b { color: var(--text); font: 500 12px var(--mono); }
+.watch-pop p { margin: 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+
+/* ================================================================ layout */
+.app {
+  height: calc(100dvh - var(--nav-h)); display: grid; gap: 8px; padding: 8px;
+  grid-template-columns: clamp(340px, 24vw, 450px) minmax(0, 1fr) clamp(290px, 19vw, 340px);
+}
+.pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-pane); overflow: hidden; }
+.head { height: var(--head-h); flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--line); }
+.head h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+.head h2 img { width: 20px; height: 20px; }
+.head .aside { margin-left: auto; font-size: 12px; color: var(--text-3); }
+.tabs { display: none; }
+
+/* ================================================================ left: conversation + tasks */
+.chat { background: var(--surface); }
+.tasks-toggle {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 10px; border-radius: 7px;
+  border: 1px solid var(--line); background: transparent; color: var(--text-2); font-size: 12px;
+  transition: background .18s var(--ease), border-color .18s var(--ease), color .18s;
+}
+.tasks-toggle:hover { background: var(--surface); border-color: var(--line-strong); color: var(--text); }
+#tasksSum { display: inline-flex; align-items: center; gap: 8px; }
+.tasks-toggle .n { white-space: nowrap; font-family: var(--mono); font-size: 11px; color: var(--text); }
+.tasks-toggle .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--moss); box-shadow: 0 0 0 3px rgba(121, 201, 111, .18); }
+.tasks-toggle svg.i { width: 12px; height: 12px; transition: transform .25s var(--ease); }
+.tasks-toggle[aria-expanded="true"] svg.i { transform: rotate(180deg); }
+.drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease); flex: none; }
+.drawer.open { grid-template-rows: 1fr; }
+.drawer > div { overflow: hidden; min-height: 0; }
+.drawer-body { max-height: 42vh; overflow-y: auto; border-bottom: 1px solid var(--line); background: var(--bg); padding: 6px 0 8px; }
+.tgroup h3 { margin: 0; padding: 10px 16px 4px; font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+.trow {
+  width: 100%; display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 6px 12px 6px 16px;
+  border: 0; background: transparent; text-align: left; color: var(--text); font-size: 13px; transition: background .18s var(--ease);
+}
+.trow:hover { background: var(--raised); }
+.trow img, .trow svg.i, .trow .sprite-fallback { width: 16px; height: 16px; }
+.trow small { display: block; font: 400 11px/1.4 var(--mono); color: var(--text-3); }
+.trow .x { width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; color: var(--text-3); }
+.trow .x:hover { background: var(--raised-2); color: var(--red-text); }
+.trow .state { height: 20px; font-size: 11px; }
+.tnone { padding: 4px 16px 8px; font-size: 12.5px; color: var(--text-3); }
+
+.thread { flex: 1; overflow-y: auto; padding: 22px 0 18px; scroll-behavior: smooth; }
+.thread-inner { width: calc(100% - 32px); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.banner { display: none; align-items: center; gap: 10px; margin: 10px 16px 0; padding: 9px 12px; border-radius: var(--r-sm); background: var(--red-wash); color: var(--red-text); font-size: 13px; }
+.banner.show { display: flex; }
+.msg { display: flex; flex-direction: column; gap: 7px; animation: enter .36s var(--ease) both; }
+.who { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); }
+.who b { color: var(--text-2); font-weight: 500; }
+.who .t { font-family: var(--mono); font-size: 11px; margin-left: auto; }
+.who .av { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-strong); flex: none; }
+.who .av svg { width: 13px; height: 13px; }
+.msg.user { align-items: flex-end; }
+.msg.user .who { flex-direction: row-reverse; }
+.msg.user .who .t { margin-left: 0; margin-right: auto; }
+.bubble {
+  max-width: 88%; padding: 8px 13px; border-radius: 14px 14px 4px 14px; background: var(--raised-2); border: 1px solid var(--line-hover);
+  font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.reply { font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 10px; }
+.reply p { margin: 0; }
+.msg.bot .reply > p { align-self: flex-start; padding: 8px 12px; border-radius: 4px 14px 14px 14px;
+  background: rgba(67, 168, 121, .08); border: 1px solid rgba(67, 168, 121, .2); }
+.reply .muted { color: var(--text-2); }
+.sys { display: flex; align-items: center; gap: 8px; justify-content: center; font-size: 12px; color: var(--text-3); text-align: center; animation: enter .3s var(--ease) both; }
+.sys::before, .sys::after { content: ""; height: 1px; flex: 1; min-width: 16px; max-width: 60px; background: var(--line); }
+.sys.err { color: var(--red-text); }
+.typing { display: inline-flex; gap: 4px; align-items: center; height: 20px; }
+.typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); animation: blink 1.2s var(--ease-in-out) infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--moss-hi); font-size: inherit; text-decoration: underline; text-decoration-color: rgba(144, 216, 134, .35); text-underline-offset: 3px; }
+.linkbtn:hover { text-decoration-color: currentColor; }
+
+/* confirm card */
+.confirm { border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--raised); overflow: hidden; }
+.ctask { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 12px 12px 12px; }
+.ctask + .ctask { border-top: 1px solid var(--line); }
+.ctask .art { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-strong); }
+.ctask .art img, .ctask .art .sprite-fallback { width: 26px; height: 26px; }
+.ctask .art svg.i { width: 20px; height: 20px; color: var(--teal); }
+.ctask .what { font-size: 13.5px; font-weight: 500; margin-bottom: 8px; }
+.ctask .what small { display: block; font-weight: 400; font-size: 12px; color: var(--text-3); margin-top: 1px; }
+.cfields { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
+.cfields label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--text-3); min-width: 0; }
+.cfields input, .cfields select.select {
+  width: 100%; height: 30px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--bg);
+  font-family: var(--mono); font-size: 12.5px; color: var(--text); transition: border-color .18s;
+}
+.cfields select.select { padding-right: 26px; background-color: var(--bg); }
+.cfields input:focus, .cfields select:focus { outline: none; border-color: var(--moss); }
+.cactions { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.cactions .hint { font-size: 12px; color: var(--text-3); }
+.confirm.done { opacity: .55; pointer-events: none; }
+
+/* task cards (obtain runs and walks) */
+.card { border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--raised); overflow: hidden; animation: enter .32s var(--ease) both;
+  transition: border-color .4s var(--ease), box-shadow .4s var(--ease); }
+.card[data-s="running"], .card[data-s="planning"] { border-color: rgba(67, 168, 121, .5); box-shadow: 0 0 0 3px rgba(67, 168, 121, .07); }
+.card[data-kind="navigate"][data-s="running"] { border-color: rgba(85, 184, 165, .5); box-shadow: 0 0 0 3px rgba(85, 184, 165, .07); }
+.card[data-s="queued"] { border-style: dashed; }
+.card-head {
+  position: relative; width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px 12px; text-align: left;
+  border: 0; background: transparent; color: inherit; cursor: pointer; transition: background .18s var(--ease);
+}
+.card-head:hover { background: rgba(255, 255, 255, .015); }
+.card-head .art { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line-strong); flex: none; }
+.card-head .art img, .card-head .art .sprite-fallback { width: 22px; height: 22px; }
+.card-title { min-width: 0; flex: 1; }
+.card-title b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.005em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-title span { display: block; font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-head .chev { width: 14px; height: 14px; color: var(--text-3); transition: transform .25s var(--ease); }
+.card.collapsed .card-head .chev { transform: rotate(-90deg); }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--emerald); transition: width .6s var(--ease), background .3s; }
+.card[data-s="done"] .bar i, .card[data-s="arrived"] .bar i { background: var(--moss); }
+.card[data-kind="navigate"] .bar i { background: var(--teal); }
+.card[data-s="failed"] .bar i { background: var(--red); }
+.card[data-s="stopping"] .bar i, .card[data-s="queued"] .bar i { background: var(--sand); }
+.card[data-s="stopped"] .bar i, .card[data-s="cancelled"] .bar i { background: var(--text-3); }
+.card-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s var(--ease); border-top: 1px solid var(--line); }
+.card.collapsed .card-body { grid-template-rows: 0fr; }
+.card-body > div { overflow: hidden; min-height: 0; }
+.steps { list-style: none; margin: 0; padding: 6px 0; }
+.step { display: grid; grid-template-columns: 18px 18px 1fr auto; align-items: center; gap: 9px; padding: 5px 12px; font-size: 13px; color: var(--text-2); transition: color .3s var(--ease), background .3s var(--ease); animation: enter .28s var(--ease) both; }
+.step .ico { width: 18px; height: 18px; display: grid; place-items: center; color: var(--text-3); }
+.step img, .step .sprite-fallback { width: 16px; height: 16px; }
+.step .note { font: 400 11px var(--mono); color: var(--text-3); }
+.step[data-s="pending"] { color: var(--text-3); }
+.step[data-s="running"] { color: var(--text); background: linear-gradient(90deg, var(--emerald-wash), transparent 75%); }
+.step[data-s="running"] .ico { color: var(--emerald); } .step[data-s="done"] .ico { color: var(--moss); }
+.step[data-s="failed"] .ico { color: var(--red); }
+.step[data-s="failed"] .label { text-decoration: line-through; text-decoration-color: rgba(217, 107, 99, .5); }
+.step[data-s="skipped"] { color: var(--text-3); }
+.event { display: grid; grid-template-columns: 18px 18px 1fr; gap: 9px; align-items: center; padding: 3px 12px; font-size: 12px; color: var(--text-3); animation: enter .28s var(--ease) both; }
+.event svg.i { width: 13px; height: 13px; justify-self: center; color: var(--sand); }
+.plan-break { display: flex; align-items: center; gap: 10px; padding: 7px 12px 3px 39px; font-size: 11px; color: var(--sand); }
+.plan-break::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.waiting { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: var(--text-3); font-size: 12.5px; }
+.result { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.result svg.i { margin-top: 2px; }
+.result.ok svg { color: var(--moss); } .result.bad svg { color: var(--red); } .result.stop svg { color: var(--sand); }
+.result small { display: block; color: var(--text-3); font-size: 11.5px; margin-top: 2px; }
+.navinfo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
+.navinfo div { background: var(--raised); padding: 8px 12px; }
+.navinfo span { display: block; font-size: 11px; color: var(--text-3); }
+.navinfo b { font: 500 13px var(--mono); color: var(--text); }
+details.tech { border-top: 1px solid var(--line); }
+details.tech summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 11.5px; color: var(--text-3); user-select: none; transition: color .18s; }
+details.tech summary::-webkit-details-marker { display: none; }
+details.tech summary:hover { color: var(--text-2); }
+details.tech summary svg.i { width: 12px; height: 12px; transition: transform .2s var(--ease); }
+details.tech[open] summary svg.i { transform: rotate(90deg); }
+details.tech pre { margin: 0; max-height: 240px; overflow: auto; padding: 8px 12px 10px; background: var(--bg); border-top: 1px solid var(--line); font: 11.5px/1.6 var(--mono); color: var(--text-2); white-space: pre-wrap; word-break: break-word; }
+
+/* empty conversation */
+.empty { margin: auto 0; padding-bottom: 2vh; display: flex; flex-direction: column; gap: 20px; }
+.ladder { display: flex; align-items: center; }
+.ladder .well { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--line-strong); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); }
+.ladder .well img { width: 26px; height: 26px; }
+.ladder .link { width: 14px; height: 0; border-top: 1px dashed var(--line-strong); }
+.empty h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+.empty p { margin: 0; color: var(--text-2); font-size: 14px; text-wrap: pretty; }
+.empty ol { margin: 0; padding: 12px 0 0; list-style: none; display: grid; gap: 7px; border-top: 1px solid var(--line); }
+.empty ol li { display: grid; grid-template-columns: 20px 1fr; gap: 9px; font-size: 12.5px; color: var(--text-3); }
+.empty ol li span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--line-hover); font: 500 10.5px/1 var(--mono); color: var(--text-2); }
+.empty ol li span svg.i { width: 11px; height: 11px; stroke-width: 2.2; }
+.empty ol li.ok { color: var(--text-2); }
+.empty ol li.ok span { background: var(--moss-wash); border-color: rgba(121, 201, 111, .35); color: var(--moss-hi); }
+.try h3 { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.try ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.try button {
+  width: 100%; display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; text-align: left;
+  border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--raised); color: var(--text);
+  transition: background .18s var(--ease), border-color .18s var(--ease), transform .12s var(--ease);
+}
+.try button:hover { background: var(--raised-2); border-color: var(--line-hover); }
+.try button:active { transform: scale(.985); }
+.try .well { width: 38px; height: 38px; border-radius: 7px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); }
+.try .well img { width: 26px; height: 26px; } .try .well svg.i { color: var(--sand); }
+.try b { display: block; font-size: 13.5px; font-weight: 500; }
+.try small { display: block; font: 400 11.5px/1.4 var(--mono); color: var(--text-3); }
+.try button > svg.i { width: 14px; height: 14px; color: var(--text-3); opacity: .5; transform: none; transition: opacity .18s var(--ease), transform .18s var(--ease); }
+.try button:hover > svg.i, .try button:focus-visible > svg.i { opacity: 1; transform: translateX(2px); color: var(--text); }
+
+/* composer */
+.composer-wrap { padding: 0 12px 12px; background: linear-gradient(to bottom, transparent, var(--surface) 20px); position: relative; }
+.composer { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--raised); box-shadow: var(--float); transition: border-color .2s var(--ease), box-shadow .25s var(--ease); }
+.composer:focus-within { border-color: rgba(121, 201, 111, .6); box-shadow: var(--float), 0 0 0 3px rgba(121, 201, 111, .14); }
+.composer form { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 14px; }
+.composer textarea { flex: 1; resize: none; border: 0; background: transparent; outline: none; font-size: 14.5px; line-height: 1.5; padding: 5px 0; max-height: 140px; min-height: 22px; caret-color: var(--moss); }
+.composer textarea::placeholder { color: var(--text-3); }
+.send { width: 34px; height: 34px; border-radius: 9px; border: 0; display: grid; place-items: center; flex: none; background: var(--moss); color: var(--moss-ink); transition: background .18s, transform .12s var(--ease); }
+.send:hover:not(:disabled) { background: var(--moss-hi); }
+.send:active:not(:disabled) { transform: scale(.94); }
+.send:disabled { background: var(--raised-2); color: var(--text-3); cursor: default; }
+.send svg.i { width: 17px; height: 17px; stroke-width: 2; }
+.suggest { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 10px 10px; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.suggest::-webkit-scrollbar { display: none; }
+.suggest button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 6px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--text-2); font-size: 12px; transition: background .18s var(--ease), border-color .18s var(--ease), color .18s; }
+.suggest button img, .suggest button svg.i { width: 15px; height: 15px; }
+.suggest button:hover { background: var(--raised); border-color: var(--line-strong); color: var(--text); }
+.chat.fresh .suggest { display: none; }
+.keys { display: flex; justify-content: center; gap: 12px; margin-top: 7px; font-size: 11px; color: var(--text-3); }
+
+/* ================================================================ centre: the map */
+.world { background: var(--map); }
+.world.pane { border-color: #2f4535; }
+.mapbox { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
+.mapbox.dragging { cursor: grabbing; }
+.mapbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mapbox.offline canvas { opacity: .5; transition: opacity .6s var(--ease); }
+.float { position: absolute; z-index: 3; display: flex; align-items: center; gap: 6px; }
+.panel {
+  background: rgba(16, 23, 18, .88); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--float);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.map-title { top: 12px; left: 12px; padding: 6px 10px 6px 8px; gap: 10px; }
+.map-title h2 { margin: 0; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.map-title h2 img { width: 18px; height: 18px; }
+.live-tag { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 500; color: var(--text-3); background: var(--raised); transition: color .3s, background .3s; }
+.live-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.live-tag[data-s="on"] { color: var(--moss-hi); background: var(--moss-wash); }
+.live-tag[data-s="starting"], .live-tag[data-s="stopping"] { color: var(--sand); background: var(--sand-wash); }
+.live-tag[data-s="error"] { color: var(--red-text); background: var(--red-wash); }
+.map-title .meta { font: 400 11.5px var(--mono); color: var(--text-3); }
+.map-tools { top: 12px; right: 12px; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; }
+.seg button { height: 26px; padding: 0 10px; border: 0; border-radius: 5px; background: transparent; color: var(--text-3); font-size: 12px; font-weight: 500; transition: background .18s var(--ease), color .18s; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--raised-2); color: var(--text); }
+.tool { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r); color: var(--text-2); transition: color .18s, background .18s, border-color .18s; }
+.tool:hover { color: var(--text); border-color: var(--line-hover); }
+.tool[aria-pressed="true"] { color: var(--moss-hi); }
+.tool:disabled { opacity: .4; cursor: default; }
+.zoom { right: 12px; bottom: 12px; flex-direction: column; gap: 0; padding: 3px; }
+.zoom button { width: 28px; height: 28px; border: 0; border-radius: 5px; background: transparent; color: var(--text-2); display: grid; place-items: center; }
+.zoom button:hover { background: var(--raised-2); color: var(--text); }
+.zoom hr { width: 18px; border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
+.readout { left: 12px; top: 58px; padding: 7px 10px; font: 400 12px/1.45 var(--mono); color: var(--text-2); min-width: 200px; flex-direction: column; align-items: flex-start; gap: 1px; }
+.readout .ttl { font: 500 11px var(--sans); color: var(--text-3); }
+.keyrow { left: 12px; bottom: 12px; padding: 6px 12px; gap: 14px; font-size: 12px; color: var(--text-2); }
+.keyrow span { display: inline-flex; align-items: center; gap: 6px; }
+.keyrow i { width: 12px; height: 12px; display: inline-grid; place-items: center; border-radius: 3px; }
+.keyrow svg.i { width: 10px; height: 10px; stroke-width: 2.4; color: #0c120e; }
+.hint { right: 56px; bottom: 12px; padding: 7px 12px 7px 9px; gap: 9px; font-size: 12px; color: var(--text-2); animation: pop-in .3s var(--ease) both; }
+.hint img { width: 20px; height: 20px; }
+.hint b { display: block; color: var(--text); font-weight: 500; font-size: 12.5px; }
+.north { right: 12px; bottom: 84px; width: 34px; height: 34px; justify-content: center; flex-direction: column; gap: 0; font: 600 10px/1 var(--sans); color: var(--text-2); }
+.north svg.i { width: 12px; height: 12px; color: var(--red); stroke-width: 2.4; }
+.readout b { color: var(--text); font-weight: 500; }
+.readout .nm { font-family: var(--sans); font-size: 12px; color: var(--text-3); }
+.navbar { left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 6px 6px 12px; gap: 12px; font-size: 12.5px; animation: rise .32s var(--ease) both; }
+.navbar b { font-weight: 500; }
+.navbar .mono { color: var(--text-2); font-size: 12px; }
+.legend { top: 58px; right: 12px; width: 220px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 0; font-size: 12.5px; transform-origin: top right; animation: pop-in .18s var(--ease) both; }
+.legend h3 { margin: 0; padding: 4px 12px 6px; font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+.legend label { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 9px; padding: 5px 12px; cursor: pointer; color: var(--text-2); }
+.legend label:hover { background: var(--raised); color: var(--text); }
+.legend input { appearance: none; width: 28px; height: 16px; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; margin: 0; transition: background .2s var(--ease); }
+.legend input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-2); transition: transform .2s var(--ease), background .2s; }
+.legend input:checked { background: var(--moss); }
+.legend input:checked::after { transform: translateX(12px); background: #fff; }
+.legend .sw { width: 10px; height: 10px; border-radius: 50%; justify-self: center; box-shadow: 0 0 0 1.5px rgba(12, 18, 14, .9); }
+.legend img, .legend svg.i { width: 14px; height: 14px; justify-self: center; }
+.legend p { margin: 6px 12px 2px; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+.ctx { z-index: 4; width: 252px; flex-direction: column; align-items: stretch; gap: 0; transform-origin: var(--ox, 0) var(--oy, 0); animation: pop-in .18s var(--ease) both; }
+.ctx-head { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 10px 8px 10px 10px; border-bottom: 1px solid var(--line); }
+.ctx-head .art { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--line-strong); }
+.ctx-head .art img { width: 22px; height: 22px; }
+.ctx-head b { display: block; font-size: 13.5px; font-weight: 500; }
+.ctx-head small { display: block; font: 400 11.5px var(--mono); color: var(--text-3); }
+.ctx-acts { display: flex; flex-direction: column; padding: 6px; gap: 2px; }
+.ctx-acts .btn { justify-content: flex-start; width: 100%; }
+.ctx-acts .btn.primary { justify-content: center; margin-bottom: 4px; }
+.ctx-note { padding: 0 12px 10px; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+.ctx-name { display: flex; gap: 6px; padding: 0 6px 6px; }
+.ctx-name input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--bg); font-size: 12.5px; }
+.ctx-name input:focus { outline: none; border-color: var(--moss); }
+.overlay {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px;
+  /* offline: the moss block's own texture, dimmed, under a vignette (no fake terrain) */
+  background: radial-gradient(closest-side, rgba(12, 18, 14, .55), rgba(12, 18, 14, .94)), url("/tex/item/moss_block.png") 0 0 / 64px 64px, #0c120e;
+  image-rendering: pixelated; transition: opacity .6s var(--ease), visibility .6s;
+}
+.overlay::before { content: ""; position: absolute; inset: 0; background: rgba(12, 18, 14, .62); }
+.overlay .box { position: relative; image-rendering: auto; }
+.overlay.hide { opacity: 0; visibility: hidden; }
+.overlay .box { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 360px; padding: 26px 26px 22px; }
+.overlay img { width: 52px; height: 52px; image-rendering: pixelated; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5)); }
+.overlay h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.overlay p { margin: 0; font-size: 13.5px; color: var(--text-2); text-wrap: pretty; }
+.overlay .progress { width: 180px; height: 3px; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
+.overlay .progress i { display: block; width: 40%; height: 100%; background: var(--sand); border-radius: 3px; animation: slide 1.4s var(--ease-in-out) infinite; }
+.overlay .step-msg { font: 11.5px/1.4 var(--mono); color: var(--sand); min-height: 1.4em; max-width: 36ch; }
+.overlay .seedrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.loading-tag { left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 10px; font-size: 12px; color: var(--text-2); gap: 8px; }
+.toast-stack { position: absolute; z-index: 6; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 9px; padding: 8px 12px; font-size: 12.5px; animation: rise .28s var(--ease) both; }
+.toast svg.i { width: 14px; height: 14px; }
+.toast.err svg.i { color: var(--red); } .toast.ok svg.i { color: var(--moss); }
+.toast.out { animation: fade-out .2s var(--ease) both; }
+
+/* ================================================================ right: bot */
+.hud { background: var(--surface); }
+.hud-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.hud section { padding: 15px 16px 16px; }
+.hud section + section { border-top: 1px solid var(--line); }
+.hud h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.hud h3 img { width: 16px; height: 16px; }
+.hud h3 .aside { margin-left: auto; font-weight: 400; font-size: 11.5px; color: var(--text-3); }
+.conn { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line-strong); border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; }
+.conn div { background: var(--raised); padding: 8px 10px; display: grid; grid-template-columns: 22px 1fr; column-gap: 9px; align-items: center; }
+.conn div img { grid-row: span 2; width: 22px; height: 22px; }
+.conn span { display: block; font-size: 11px; color: var(--text-3); }
+.conn b { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); transition: color .3s; }
+.conn b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); transition: background .3s, box-shadow .3s; }
+.conn b[data-s="ok"] { color: var(--text); } .conn b[data-s="ok"]::before { background: var(--moss); box-shadow: 0 0 0 3px rgba(121, 201, 111, .16); }
+.conn b[data-s="wait"] { color: var(--sand); } .conn b[data-s="wait"]::before { background: var(--sand); }
+.conn b[data-s="bad"] { color: var(--red-text); } .conn b[data-s="bad"]::before { background: var(--red); }
+.vital { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 5px 10px; }
+.vital + .vital { margin-top: 12px; }
+.vital .lbl { font-size: 12px; color: var(--text-3); }
+.vital .val { font: 500 19px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; transition: color .3s; }
+.vital .val small { font-size: 11.5px; color: var(--text-3); font-weight: 400; letter-spacing: 0; }
+.vital .val:not(:has(small)) { color: var(--text-3); font-size: 15px; }
+.vital.low .val { color: var(--red-text); }
+.icons { grid-column: span 2; display: flex; gap: 1px; height: 18px; }
+.xpbar { grid-column: span 2; position: relative; height: 10px; image-rendering: pixelated;
+  background: url("/tex/hud/experience_bar_background.png") 0 0 / 100% 100%; }
+.xpbar i { position: absolute; inset: 0 auto 0 0; width: 0; background: url("/tex/hud/experience_bar_progress.png") 0 0 / var(--full, 100%) 100% no-repeat; transition: width .6s var(--ease); }
+.vital .val.lv { color: #9ce05a; }
+.status-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+.revealbar { left: 50%; top: 12px; transform: translateX(-50%); padding: 8px 8px 8px 12px; gap: 12px; font-size: 12.5px; min-width: 330px; animation: rise .3s var(--ease) both; }
+.revealbar .txt { flex: 1; display: grid; gap: 5px; }
+.revealbar .txt span { display: flex; justify-content: space-between; gap: 12px; }
+.revealbar .mono { color: var(--text-2); font-size: 11.5px; }
+.revealbar .track { height: 4px; border-radius: 4px; background: var(--raised-2); overflow: hidden; }
+.revealbar .track i { display: block; height: 100%; width: 0; background: var(--sand); border-radius: 4px; transition: width .6s var(--ease); }
+.findrow { display: flex; gap: 6px; padding: 4px 12px 8px; }
+.findrow select { flex: 1; min-width: 0; height: 28px; font-family: var(--sans); font-size: 12.5px; }
+.icons img { width: 18px; height: 18px; transition: opacity .3s; }
+.icons img.pop { animation: pop .4s var(--ease); }
+.icons.off img { opacity: .22; }
+.icons.low img { animation: shake 1.6s var(--ease-in-out) infinite; }
+.now { display: grid; gap: 9px; }
+.now-top { display: flex; align-items: center; gap: 8px; }
+.now-top .mono { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+.now b { display: block; font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.now .sub { font-size: 12px; color: var(--text-3); }
+.now .sub .chipitem { font-size: 12px; color: var(--text-2); }
+.meter { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; font: 400 11px var(--mono); color: var(--text-3); }
+.meter .track { height: 4px; border-radius: 4px; background: var(--raised-2); overflow: hidden; }
+.meter .track i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--emerald); transition: width .6s var(--ease); }
+.meter.walk .track i { background: var(--teal); }
+.xyz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border-radius: var(--r); overflow: hidden; background: var(--line-strong); border: 1px solid var(--line-strong); margin-bottom: 6px; }
+.xyz div { background: var(--raised); padding: 7px 9px; }
+.xyz span { display: block; font-size: 11px; color: var(--text-3); margin-bottom: 2px; }
+.xyz b { display: block; font: 500 15.5px/1.1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; font-size: 13px; }
+.kv + .kv { border-top: 1px solid var(--line); }
+.kv .k { color: var(--text-3); font-size: 12px; }
+.kv .v { font-weight: 500; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.kv .v small { color: var(--text-3); font-weight: 400; font-size: 12px; margin-left: 4px; }
+.kv img { width: 16px; height: 16px; } .kv svg.i { color: var(--text-3); }
+.hand { display: grid; grid-template-columns: 40px 1fr; gap: 11px; align-items: center; margin-bottom: 12px; }
+.hand .well { width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; background: #142019; border: 1px solid; border-color: #0b110d #3d5444 #3d5444 #0b110d; transition: border-color .3s, box-shadow .3s; }
+.hand .well.on { border-color: rgba(121, 201, 111, .6); box-shadow: inset 0 0 0 1px rgba(121, 201, 111, .25); }
+.hand .well img, .hand .well .sprite-fallback { width: 26px; height: 26px; }
+.hand span { display: block; font-size: 11.5px; color: var(--text-3); }
+.hand b { display: block; font-size: 13.5px; font-weight: 500; }
+.inv { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+/* slots bevelled like the game's own: dark top-left edge, light bottom-right */
+.slot { position: relative; aspect-ratio: 1; border-radius: 3px; background: rgba(20, 32, 25, .55); border: 1px solid; border-color: rgba(11, 17, 13, .6) rgba(61, 84, 68, .35) rgba(61, 84, 68, .35) rgba(11, 17, 13, .6);
+  display: grid; place-items: center; transition: background .18s var(--ease), border-color .18s var(--ease), transform .15s var(--ease); }
+.slot.filled { background: #142019; border-color: #0b110d #3d5444 #3d5444 #0b110d; }
+.slot img, .slot .sprite-fallback { width: 66%; height: 66%; max-width: 30px; max-height: 30px; }
+.slot .n { position: absolute; right: 3px; bottom: 1px; font: 600 11px/1.2 var(--mono); color: #fff; text-shadow: 1px 1px 0 #2a2a2a; pointer-events: none; }
+.slot.filled:hover, .slot.filled:focus-visible { background: var(--raised-2); border-color: var(--line-hover); transform: translateY(-1px); z-index: 2; }
+.slot.held { border-color: rgba(121, 201, 111, .7); box-shadow: inset 0 0 0 1px rgba(121, 201, 111, .35); }
+.slot.bump { animation: bump .7s var(--ease); }
+.slot .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px); opacity: 0; pointer-events: none; padding: 5px 8px; border-radius: 5px; background: var(--raised-2); border: 1px solid var(--line-strong); color: #fff; white-space: nowrap; font-size: 12px; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .8); transition: opacity .15s var(--ease), transform .15s var(--ease); z-index: 3; }
+.slot .tip small { color: var(--sand); font-family: var(--mono); margin-left: 6px; }
+.slot:hover .tip, .slot:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+.slot.edge-r .tip { left: auto; right: -2px; transform: translate(0, 4px); } .slot.edge-r:hover .tip, .slot.edge-r:focus-visible .tip { transform: none; }
+.slot.edge-l .tip { left: -2px; transform: translate(0, 4px); } .slot.edge-l:hover .tip, .slot.edge-l:focus-visible .tip { transform: none; }
+.inv-empty { grid-column: 1 / -1; font-size: 12px; color: var(--text-3); padding-bottom: 4px; }
+.blocks { display: flex; flex-wrap: wrap; gap: 5px; }
+.blk { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px 0 5px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line-strong); font-size: 12px; color: var(--text-2); }
+.blk img, .blk .sprite-fallback { width: 15px; height: 15px; }
+.blk b { font: 500 11px var(--mono); color: var(--text); }
+.blk.rare { border-color: rgba(213, 166, 83, .35); color: var(--text); } .blk.rare b { color: var(--sand); }
+.none { font-size: 12px; color: var(--text-3); }
+
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+@keyframes slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 90%, 100% { transform: none; } 93% { transform: translateY(-1px); } 96% { transform: translateY(1px); } }
+@keyframes bump { 0% { border-color: var(--moss); box-shadow: 0 0 0 2px rgba(121, 201, 111, .25); } }
+.navbar.toast, .toast { transform: none; }
+
+/* ================================================================ responsive */
+@media (max-width: 1279px) {
+  .app { grid-template-columns: clamp(320px, 34vw, 400px) minmax(0, 1fr); }
+  .session { display: none; }
+  nav.top { grid-template-columns: 1fr auto; }
+  #botToggle { display: inline-flex; }
+  .hud { position: fixed; z-index: 15; top: var(--nav-h); right: 0; bottom: 0; width: 320px; border-radius: 0; border-width: 0 0 0 1px; box-shadow: -20px 0 40px -20px rgba(0, 0, 0, .8); transform: translateX(100%); transition: transform .32s var(--ease); }
+  .hud.open { transform: none; }
+  .mini { display: flex !important; }
+}
+.mini { display: none; top: 58px; left: 12px; padding: 6px 10px; gap: 12px; font: 500 12px var(--mono); }
+.mini span { display: inline-flex; align-items: center; gap: 5px; } .mini img { width: 14px; height: 14px; }
+@media (max-width: 899px) {
+  nav.top { padding: 0 10px; gap: 8px; }
+  .controls .setup, .controls .divider { display: none; }
+  #botToggle { display: none; }
+  #watchBtn span { display: none; }
+  .watch-pop { position: fixed; top: calc(var(--nav-h) + 6px); left: 10px; right: 10px; width: auto; }
+  .tabs { display: flex; height: 44px; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--bg); position: relative; z-index: 4; }
+  .tabs button { flex: 1; height: 32px; border-radius: 7px; border: 0; background: transparent; color: var(--text-3); font-size: 13px; font-weight: 500; transition: background .2s var(--ease), color .2s; }
+  .tabs button[aria-selected="true"] { background: var(--raised-2); color: var(--text); }
+  .app { display: block; height: calc(100dvh - var(--nav-h) - 44px); padding: 0; }
+  .pane { border-radius: 0; border-width: 0; }
+  .keyrow, .hint { display: none !important; }
+  .app > .pane { display: none; border: 0 !important; height: 100%; }
+  .app > .pane.on { display: flex; }
+  .hud { position: static; width: auto; transform: none; box-shadow: none; }
+  .mini { display: none !important; }
+  .map-title .meta, .readout, .north { display: none !important; }
+  .seg button { padding: 0 8px; }
+  .composer-wrap { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .keys { display: none; }
+  .ctx { width: min(252px, calc(100% - 24px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .spinner, .status[data-s="connecting"] .dot { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5"/><path d="M10 19v-5h4v5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l9 4.5-9 4.5-9-4.5z"/><path d="M3 13l9 4.5 9-4.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.6 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.6-3.6-8.5s1-5.9 3.6-8.5z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5V5a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L3.8 14a1.5 1.5 0 0 1 2.5-1.6L8 14"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+  <symbol id="mk" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.9-8.5 4.9-8.5-4.9z" fill="#79c96f"/><path d="M3.5 7.4l8.5 4.9v9.2l-8.5-4.9z" fill="#3e6b40"/><path d="M20.5 7.4L12 12.3v9.2l8.5-4.9z" fill="#8a6a3a"/></symbol>
+</svg>
+
+<nav class="top" aria-label="CraftMind">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk"/></svg>
+    <b>CraftMind</b>
+    <span class="status" id="status" data-s="offline" role="status"><span class="dot"></span><span id="statusText">World offline</span></span>
+  </div>
+  <div class="session" id="session" aria-live="polite"></div>
+  <div class="controls" id="controls">
+    <div class="setup">
+      <label class="field" for="seed">Seed <select class="select" id="seed"></select></label>
+      <label class="switch" title="Delete this seed's play world and start over"><input type="checkbox" id="fresh"> Fresh world</label>
+      <span class="divider"></span>
+    </div>
+    <div class="watch" id="watch" hidden>
+      <button class="btn" id="watchBtn" type="button" aria-expanded="false" aria-controls="watchPop" title="Join the world in Minecraft to watch the bot">
+        <img class="px" src="/tex/item/spyglass.png" alt="" style="width:16px;height:16px"><span>Watch in Minecraft</span></button>
+      <div class="panel watch-pop" id="watchPop" hidden></div>
+    </div>
+    <button class="btn" id="botToggle" aria-expanded="false" aria-controls="hud"><svg class="i"><use href="#i-pulse"/></svg>Bot</button>
+    <button class="btn primary" id="worldBtn"><svg class="i"><use href="#i-play"/></svg><span>Start world</span></button>
+  </div>
+</nav>
+
+<div class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" aria-selected="false" data-tab="chat">Chat</button>
+  <button role="tab" aria-selected="true" data-tab="world">Map</button>
+  <button role="tab" aria-selected="false" data-tab="hud">Bot</button>
+</div>
+
+<div class="app">
+  <!-- ============ left: conversation and tasks -->
+  <section class="pane chat fresh" data-pane="chat" aria-label="Conversation">
+    <div class="head">
+      <h2><img class="px" src="/tex/item/writable_book.png" alt="">Conversation</h2>
+      <button class="tasks-toggle" id="tasksToggle" aria-expanded="false" aria-controls="drawer"><span id="tasksSum">Tasks</span><svg class="i"><use href="#i-down"/></svg></button>
+    </div>
+    <div class="drawer" id="drawer"><div><div class="drawer-body" id="taskList"></div></div></div>
+    <div class="banner" id="banner" role="alert"><svg class="i"><use href="#i-plug"/></svg><span>Can't reach the CraftMind server. Is <span class="mono">python -m ui.server</span> still running? Retrying…</span></div>
+    <div class="thread" id="thread"><div class="thread-inner" id="threadInner" aria-live="polite"></div></div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <form id="ask">
+          <label class="sr" for="text">Command</label>
+          <textarea id="text" rows="1" placeholder="Tell CraftMind what to do…" autocomplete="off" spellcheck="false"></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send" disabled><svg class="i"><use href="#i-send"/></svg></button>
+        </form>
+        <div class="suggest" id="suggest"></div>
+      </div>
+      <div class="keys"><span><kbd>Enter</kbd> send</span><span><kbd>Shift</kbd> + <kbd>Enter</kbd> new line</span></div>
+    </div>
+  </section>
+
+  <!-- ============ centre: the live map -->
+  <section class="pane world on" data-pane="world" aria-label="World map">
+    <div class="mapbox offline" id="mapbox">
+      <canvas id="map" role="img" aria-label="Top-down map of the world around the bot, north up. Click a spot to pick it."></canvas>
+      <div class="float panel map-title"><h2><img class="px" src="/tex/item/filled_map.png" alt="">World</h2><span class="live-tag" id="worldTag" data-s="off">Offline</span><span class="meta" id="mapMeta"></span></div>
+      <div class="float map-tools">
+        <div class="panel seg" id="zoomSeg" role="group" aria-label="Map range">
+          <button type="button" data-r="16" title="16 blocks around the bot">Near</button>
+          <button type="button" data-r="48" title="48 blocks around the bot" aria-pressed="true">Area</button>
+          <button type="button" data-r="160" title="160 blocks around the bot">Wide</button>
+        </div>
+        <button class="panel tool" id="recenter" type="button" title="Follow the bot" aria-pressed="true"><svg class="i"><use href="#i-target"/></svg></button>
+        <button class="panel tool" id="layersBtn" type="button" title="Map legend and layers" aria-expanded="false" aria-controls="legend"><svg class="i"><use href="#i-layers"/></svg></button>
+      </div>
+      <div class="float panel mini" id="mini" aria-label="Bot vitals"></div>
+      <div class="float panel legend" id="legend" hidden>
+        <h3>Show on the map</h3>
+        <label><span class="sw" style="background:var(--moss)"></span>Bot and heading<input type="checkbox" data-layer="bot" checked disabled></label>
+        <label><span class="sw" style="background:var(--red)"></span>Mobs and players<input type="checkbox" data-layer="mobs" checked></label>
+        <label><img class="px" src="/tex/item/raw_iron.png" alt="">Dropped items<input type="checkbox" data-layer="items" checked></label>
+        <label><img class="px" src="/tex/item/iron_ore.png" alt="">Nearest ores and logs<input type="checkbox" data-layer="ores" checked></label>
+        <label><img class="px" src="/tex/item/crafting_table.png" alt="">Tables and furnaces<input type="checkbox" data-layer="stations" checked></label>
+        <label><svg class="i" style="color:var(--sand)"><use href="#i-pin"/></svg>Home and waypoints<input type="checkbox" data-layer="places" checked></label>
+        <label><span class="sw" style="background:var(--sand);border-radius:2px;height:3px"></span>Trail<input type="checkbox" data-layer="trail" checked></label>
+        <label><span class="sw" style="background:transparent;box-shadow:0 0 0 1px var(--text-3);border-radius:1px"></span>Chunk grid<input type="checkbox" data-layer="grid" checked></label>
+        <h3 style="margin-top:6px">Reveal terrain</h3>
+        <div class="findrow"><select class="select" id="revealSize" aria-label="Area to reveal">
+          <option value="128">256 × 256</option><option value="256" selected>512 × 512</option><option value="384">768 × 768</option>
+        </select><button class="btn sm" type="button" id="revealBtn">Reveal</button></div>
+        <p style="margin-top:0">The server generates the real terrain around the map's centre, so it shows before the bot goes there. It takes a minute or two; the bot learns nothing from it.</p>
+        <h3 style="margin-top:6px">Find the nearest</h3>
+        <div class="findrow"><select class="select" id="findKind" aria-label="Structure">
+          <option value="village">Village</option><option value="mineshaft">Mineshaft</option><option value="ruined_portal">Ruined portal</option>
+          <option value="shipwreck">Shipwreck</option><option value="ocean_ruin">Ocean ruin</option><option value="desert_pyramid">Desert temple</option>
+          <option value="jungle_pyramid">Jungle temple</option><option value="igloo">Igloo</option><option value="swamp_hut">Witch hut</option>
+          <option value="pillager_outpost">Pillager outpost</option><option value="trial_chambers">Trial chambers</option><option value="stronghold">Stronghold</option>
+        </select><button class="btn sm" type="button" id="findBtn">Find</button></div>
+        <label><img class="px" src="/tex/item/bell.png" alt="">Located structures<input type="checkbox" data-layer="structures" checked></label>
+        <p>Structures are located by the Minecraft server from the world's seed (its <span class="mono">locate</span> command), nearest to the bot.
+        Terrain comes from the world's saved files and updates every 20 s. Dark areas haven't been explored. The arrow shows the way the bot faces (worked out from its movement if the bot doesn't report it); a walk's dotted line is straight, not the pathfinder's route.</p>
+      </div>
+      <div class="float panel north" aria-hidden="true"><svg class="i"><use href="#i-send"/></svg>N</div>
+      <div class="float panel keyrow" id="keyrow" aria-label="Map key" hidden>
+        <span><i style="background:var(--moss)"><svg class="i"><use href="#i-send"/></svg></i>Bot</span>
+        <span><i style="background:var(--sand)"><svg class="i"><use href="#i-home"/></svg></i>Home</span>
+        <span><i style="background:var(--sand);border-radius:50%"><svg class="i"><use href="#i-flag"/></svg></i>Target</span>
+        <span><i style="background:var(--teal);transform:rotate(45deg) scale(.8)"></i>Waypoint</span>
+        <span><i style="background:var(--red);border-radius:50%"></i>Hostile</span>
+        <span><i style="background:#c9d4c8;border-radius:50%"></i>Animal</span>
+      </div>
+      <div class="float panel hint" id="hint" hidden><img class="px" src="/tex/item/grass_block.png" alt=""><span><b>Click the map to pick a spot</b>then walk there, or save it</span></div>
+      <div class="float panel revealbar" id="revealBar" hidden></div>
+      <div class="float panel loading-tag" id="loadingTag" hidden><span class="spinner"></span>Loading terrain…</div>
+      <div class="float panel readout" id="readout" hidden></div>
+      <div class="float panel zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomIn" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button><hr>
+        <button type="button" id="zoomOut" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+      </div>
+      <div class="float panel navbar" id="navbar" hidden></div>
+      <div class="float panel ctx" id="ctx" hidden></div>
+      <div class="toast-stack" id="toasts" aria-live="polite"></div>
+      <div class="overlay" id="overlay">
+        <div class="box panel">
+          <img class="px" src="/tex/item/map.png" alt="">
+          <h3 id="ovTitle">World offline</h3>
+          <p id="ovText">Start a world to see the bot's surroundings on a live map, and to send it on tasks and walks.</p>
+          <div class="progress" id="ovProgress" hidden><i></i></div>
+          <div class="step-msg" id="ovMsg"></div>
+          <div class="seedrow" id="ovSeed"><label class="field" for="seedM">Seed <select class="select" id="seedM"></select></label><label class="switch"><input type="checkbox" id="freshM"> Fresh</label></div>
+          <button class="btn primary" id="ovBtn"><svg class="i"><use href="#i-play"/></svg><span>Start world</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ right: the bot -->
+  <section class="pane hud" id="hud" data-pane="hud" aria-label="Bot status">
+    <div class="head"><h2><img class="px" src="/tex/item/armor_stand.png" alt="">Bot</h2><span class="aside" id="hudAside">no bot</span></div>
+    <div class="hud-scroll">
+      <section>
+        <div class="conn"><div><img class="px" src="/tex/item/grass_block.png" alt=""><span>World</span><b id="connWorld">Offline</b></div><div><img class="px" src="/tex/item/armor_stand.png" alt=""><span>Bot</span><b id="connBot">Offline</b></div></div>
+      </section>
+      <section>
+        <div class="vital"><span class="lbl">Health</span><span class="val" id="hpVal">–</span><div class="icons off" id="hearts"></div></div>
+        <div class="vital"><span class="lbl">Hunger</span><span class="val" id="foodVal">–</span><div class="icons off" id="foods"></div></div>
+        <div class="vital" id="armorRow" hidden><span class="lbl">Armour</span><span class="val" id="armorVal">–</span><div class="icons" id="armors"></div></div>
+        <div class="vital" id="airRow" hidden><span class="lbl">Air</span><span class="val" id="airVal">–</span><div class="icons" id="airs"></div></div>
+        <div class="vital" id="xpRow" hidden><span class="lbl">Experience</span><span class="val lv" id="xpVal">–</span><div class="xpbar" id="xpBar"><i></i></div></div>
+        <p class="status-note" id="statusNote" hidden>Armour, air, XP, the day and the bot's facing appear once the bot reports them (the bot-status update).</p>
+      </section>
+      <section>
+        <h3><img class="px" src="/tex/item/clock_00.png" alt="" id="nowClock">Now</h3>
+        <div class="now" id="activity"></div>
+      </section>
+      <section>
+        <h3><img class="px" src="/tex/item/compass_00.png" alt="">Position</h3>
+        <div class="xyz" id="xyz"><div><span>X</span><b data-axis="x">–</b></div><div><span>Y</span><b data-axis="y">–</b></div><div><span>Z</span><b data-axis="z">–</b></div></div>
+        <div class="kv"><img class="px" src="/tex/item/oak_sapling.png" alt=""><span class="k">Biome</span><span class="v" id="biome">–</span></div>
+        <div class="kv"><img class="px" id="clock" src="/tex/item/clock_00.png" alt=""><span class="k">Time</span><span class="v" id="time">–</span></div>
+        <div class="kv"><img class="px" id="dimIco" src="/tex/item/grass_block.png" alt=""><span class="k">Dimension</span><span class="v" id="dim">–</span></div>
+      </section>
+      <section>
+        <h3><img class="px" src="/tex/item/bundle.png" alt="">Inventory <span class="aside" id="invAside"></span></h3>
+        <div class="hand"><div class="well" id="handWell"></div><div><span>In hand</span><b id="held">–</b></div></div>
+        <div class="inv" id="inv"></div>
+      </section>
+      <section>
+        <h3><img class="px" src="/tex/item/spyglass.png" alt="">Seen nearby <span class="aside" id="nearbyAside"></span></h3>
+        <div class="blocks" id="nearby"><span class="none">No bot yet.</span></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ================================================================ helpers */
+const $ = (id) => document.getElementById(id);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+};
+const icon = (name, cls = "i") => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", cls); s.innerHTML = `<use href="#i-${name}"/>`; return s; };
+const pretty = (name) => String(name || "").replaceAll("_", " ");
+const cap = (t) => pretty(t).replace(/^\w/, (c) => c.toUpperCase());
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrow = () => matchMedia("(max-width: 899px)").matches;
+// Minecraft's own textures, served by ui/server.py from the bot's prismarine-viewer package.
+function sprite(name, cls = "px") {
+  const img = h("img", { class: cls, src: `/tex/item/${name}.png`, alt: "", loading: "lazy", decoding: "async" });
+  img.onerror = () => img.replaceWith(h("span", { class: "sprite-fallback", "aria-hidden": "true", text: String(name).replace(/_/g, "").slice(0, 2) }));
+  return img;
+}
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+function toast(text, kind = "ok") {
+  const t = h("div", { class: `panel toast ${kind}` }, icon(kind === "err" ? "alert" : "check"), text);
+  $("toasts").append(t);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 220); }, 3800);
+}
+const fmtDur = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
+function parseTime(t) { const d = new Date(); const [a, b, c] = (t || "").split(":").map(Number); if (!isNaN(c)) d.setHours(a, b, c, 0); return d; }
+
+/* ================================================================ state */
+let state = { world: "off", queue: [] }, obs = null, botOk = false, lastObsAt = 0;
+let places = { home: null, waypoints: [] };
+const runs = [];          // obtain cards, in order
+const walks = [];         // navigate cards, in order
+let current = null;       // the obtain run receiving agent output
+let walk = null;          // the walk receiving nav events
+let adopt = null;         // a message waiting for its task to start or be queued: {msg, resolve}
+const queued = new Map(); // queue id -> {msg, job}
+
+/* ================================================================ world state and top bar */
+let lastWorldMsg = "";
+function render(s) {
+  const prev = state; state = s;
+  const busy = s.busy;
+  const running = runs.find((r) => ["running", "stopping", "planning"].includes(r.state)) || (walk && ["running", "stopping"].includes(walk.state) ? walk : null);
+  const st = $("status");
+  let mode = { off: "offline", starting: "connecting", stopping: "connecting", on: "online", error: "error" }[s.world] || "offline";
+  let label = { offline: "World offline", connecting: s.world === "stopping" ? "Stopping world…" : "Starting world…", online: "World online", error: "World failed to start" }[mode];
+  if (s.world === "on" && busy) { mode = "running"; label = narrow() ? "Running" : s.task && s.agent ? `Running · ${s.task.count} ${pretty(s.task.item)}` : s.nav ? `Walking · ${s.nav.label}` : "Running"; }
+  st.dataset.s = mode; $("statusText").textContent = label;
+  $("session").replaceChildren(...(["on", "starting"].includes(s.world) ? [
+    h("span", {}, "Seed ", h("b", { class: "mono", text: s.seed ?? "–" })),
+    h("span", {}, "Minecraft ", h("b", { class: "mono", text: s.version ?? "–" })),
+    h("span", {}, "Join ", h("b", { class: "mono", text: s.join || `localhost:${s.mc_port}` }))] : []));
+  const on = ["starting", "on"].includes(s.world);
+  const b = $("worldBtn");
+  b.className = on ? "btn danger" : "btn primary";
+  b.replaceChildren(icon(on ? "stop" : "play"), h("span", { text: on ? "Stop world" : "Start world" }));
+  b.disabled = s.world === "stopping";
+  const locked = s.world !== "off" && s.world !== "error";
+  for (const id of ["seed", "seedM", "fresh", "freshM"]) $(id).disabled = locked;
+  $("controls").classList.toggle("live", locked);
+  if (s.seeds && !$("seed").options.length) for (const sel of [$("seed"), $("seedM")]) s.seeds.forEach((seed, i) => sel.add(new Option(seed, i)));
+  $("watch").hidden = !["on", "starting"].includes(s.world);
+  if ($("watch").hidden) { $("watchPop").hidden = true; $("watchBtn").setAttribute("aria-expanded", "false"); }
+  else if (!$("watchPop").hidden) renderWatch();
+  const tag = $("worldTag"); tag.dataset.s = s.world;
+  tag.textContent = { off: "Offline", starting: "Starting", stopping: "Stopping", on: "Live", error: "Failed" }[s.world] || "Offline";
+  $("mapMeta").textContent = s.world === "on" ? `seed ${s.seed}` : "";
+  $("keyrow").hidden = s.world !== "on";
+  $("connWorld").dataset.s = { on: "ok", starting: "wait", stopping: "wait", error: "bad" }[s.world] || "";
+  $("connWorld").textContent = { on: "Live", starting: "Starting", stopping: "Stopping", error: "Failed", off: "Offline" }[s.world] || "Offline";
+  if ($("emptyChat") && prev.world !== s.world) { $("emptyChat").remove(); emptyState(); }
+  renderOverlay(); renderActivity(); renderTasks();
+  document.querySelectorAll(".confirm:not(.done) .hint").forEach(updateHint);
+  if (prev.world !== s.world) {
+    $("mapbox").classList.toggle("offline", s.world !== "on");
+    if (s.world === "on") { loadPlaces(); map.terrainSoon(0); } else { resetVitals(); map.reset(); places = { home: null, waypoints: [] }; }
+  }
+  void running;
+}
+function renderOverlay() {
+  const s = state;
+  $("overlay").classList.toggle("hide", s.world === "on");
+  const cfg = {
+    off: ["World offline", "Start a world to see the bot's surroundings on a live map, and to send it on tasks and walks.", false, true],
+    starting: ["Starting the world", "The Minecraft server and the bot's sandbox are starting. This takes about a minute.", true, false],
+    stopping: ["Stopping the world", "Saving and shutting down the server.", true, false],
+    error: ["The world didn't start", "See the message below, then try again.", false, true],
+    on: ["", "", false, false],
+  }[s.world] || ["", "", false, false];
+  $("ovTitle").textContent = cfg[0]; $("ovText").textContent = cfg[1];
+  $("ovProgress").hidden = !cfg[2]; $("ovBtn").hidden = !cfg[3]; $("ovSeed").hidden = !cfg[3];
+  $("ovMsg").textContent = ["starting", "error"].includes(s.world) ? lastWorldMsg : "";
+}
+async function toggleWorld() {
+  const on = ["starting", "on"].includes(state.world);
+  try {
+    if (on) render(await api("/api/world/stop", {}));
+    else {
+      const fromOverlay = !$("overlay").classList.contains("hide") && document.activeElement === $("ovBtn");
+      render(await api("/api/world/start", { seed_index: +(fromOverlay ? $("seedM") : $("seed")).value, fresh: (fromOverlay ? $("freshM") : $("fresh")).checked }));
+    }
+  } catch (e) { sysNote(e.message, true); }
+}
+$("worldBtn").onclick = toggleWorld; $("ovBtn").onclick = toggleWorld;
+$("seed").onchange = () => { $("seedM").value = $("seed").value; };
+$("seedM").onchange = () => { $("seed").value = $("seedM").value; };
+$("fresh").onchange = () => { $("freshM").checked = $("fresh").checked; };
+$("freshM").onchange = () => { $("fresh").checked = $("freshM").checked; };
+
+/* ================================================================ conversation */
+const thread = $("thread"), inner = $("threadInner");
+const nearBottom = () => thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
+function append(el, force = false) {
+  const stick = force || nearBottom();
+  if ($("emptyChat")) { $("emptyChat").remove(); document.querySelector(".chat").classList.remove("fresh"); }
+  inner.append(el);
+  if (stick) requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; });
+  return el;
+}
+const stamp = (t) => h("span", { class: "t", text: t || new Date().toTimeString().slice(0, 8) });
+const avatar = () => { const a = h("span", { class: "av", "aria-hidden": "true" }); a.innerHTML = '<svg viewBox="0 0 24 24"><use href="#mk"/></svg>'; return a; };
+function userMsg(text, t) { return append(h("div", { class: "msg user" }, h("div", { class: "who" }, h("b", { text: "You" }), stamp(t)), h("div", { class: "bubble", text })), true); }
+function botMsg(t, ...body) { return append(h("div", { class: "msg bot" }, h("div", { class: "who" }, avatar(), h("b", { text: "CraftMind" }), stamp(t)), h("div", { class: "reply" }, ...body)), true); }
+function sysNote(text, err = false) { append(h("div", { class: "sys" + (err ? " err" : ""), text })); }
+
+// Example commands with what ui/commands.py reads them as (checked against parse_rules / parse_move).
+const EXAMPLES = [["Gather 16 oak logs", "16 oak log", "oak_log"], ["Craft an iron pickaxe", "1 iron pickaxe", "iron_pickaxe"],
+                  ["Mine diamonds", "1 diamond", "diamond"], ["Go to the forest", "walk to the nearest trees", "oak_sapling"], ["Return to base", "walk to your home", null]];
+function emptyState() {
+  const worldOn = state.world === "on";
+  const ladder = ["oak_log", "cobblestone", "iron_ingot", "diamond"].flatMap((n, i) => [i ? h("span", { class: "link" }) : null, h("span", { class: "well" }, sprite(n))]);
+  inner.prepend(h("div", { class: "empty", id: "emptyChat" },
+    h("div", { class: "ladder", "aria-hidden": "true" }, ...ladder),
+    h("div", {}, h("h2", { text: "What should the bot do?" }),
+      h("p", { style: "margin-top:8px", text: "Ask in plain words. It can get items, planned from the game's recipes, and walk to places: name them, or click a spot on the map." })),
+    h("ol", {},
+      h("li", { class: worldOn ? "ok" : "" }, h("span", {}, worldOn ? icon("check") : "1"), h("div", { text: worldOn ? "The world is running." : "Start a world. It takes about a minute." })),
+      h("li", {}, h("span", { text: "2" }), h("div", { text: "Say what you want, or pick one below." })),
+      h("li", {}, h("span", { text: "3" }), h("div", { text: "Check what it read, then press Go." }))),
+    h("div", { class: "try" }, h("h3", { text: "Try one" }),
+      h("ul", {}, ...EXAMPLES.map(([label, reads, item]) => h("li", {},
+        h("button", { type: "button", onclick: () => { ta.value = label; grow(); $("ask").requestSubmit(); } },
+          h("span", { class: "well" }, item ? sprite(item) : icon("home")), h("span", {}, h("b", { text: label }), h("small", { text: `→ ${reads}` })), icon("arrow"))))))));
+  document.querySelector(".chat").classList.add("fresh");
+}
+
+/* composer */
+const ta = $("text");
+let parsing = false;
+const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; $("send").disabled = !ta.value.trim() || parsing; };
+ta.addEventListener("input", grow);
+ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("ask").requestSubmit(); } });
+[["Mine diamonds", "diamond"], ["Gather wood", "oak_log"], ["Craft iron pickaxe", "iron_pickaxe"], ["Find food", "cooked_beef"], ["Build furnace", "furnace"], ["Return to base", null]]
+  .forEach(([label, item]) => $("suggest").append(h("button", { type: "button", onclick: () => { ta.value = label; grow(); $("ask").requestSubmit(); } }, item ? sprite(item) : icon("home"), label)));
+
+$("ask").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = ta.value.trim(); if (!text || parsing) return;
+  parsing = true; ta.value = ""; grow();
+  const you = userMsg(text);
+  const thinking = botMsg(null, h("span", { class: "typing", "aria-label": "Reading" }, h("i"), h("i"), h("i")));
+  try {
+    const r = await api("/api/parse", { text });
+    thinking.remove();
+    confirmCard(text, r.tasks, you);
+  } catch (err) {
+    thinking.remove();
+    botMsg(null, h("p", {}, err.message.replace(/^couldn't tell which item you mean; /, "I couldn't tell what to get. Try ") ));
+  } finally { parsing = false; grow(); ta.focus(); }
+};
+const budgetFor = (item) => /diamond/.test(item) ? 150 : /iron|bucket|shield|raw_|furnace|coal|cooked/.test(item) ? 80 : 40;
+function updateHint(hint) {
+  hint.textContent = state.world !== "on" ? "Start the world first." : state.busy ? "The bot is busy: this will wait in the queue." : "";
+}
+const itemChip = (count, item) => h("span", { class: "chipitem" }, sprite(item), `${count} × ${pretty(item)}`);
+const placeChip = (label) => h("span", { class: "chipitem" }, icon(label === "home" ? "home" : "flag"), label);
+
+function confirmCard(text, tasks, you) {
+  const rows = tasks.map((t) => {
+    if (t.kind === "navigate") {
+      map.preview(t);
+      return { t, el: h("div", { class: "ctask" }, h("div", { class: "art" }, sprite("compass_00")),
+        h("div", {}, h("div", { class: "what" }, `Walk to ${t.label}`, h("small", { class: "mono", text: `${t.x} ${t.y} ${t.z}${t.why ? " · " + t.why : ""}` })),
+          h("button", { type: "button", class: "linkbtn", onclick: () => { activateTab("world"); map.focus(t.x, t.z); } }, "Show on map"))) };
+    }
+    const art = h("div", { class: "art" }, sprite(t.item));
+    const f = {
+      count: h("input", { name: "count", type: "number", min: 1, max: 64, value: t.count, "aria-label": "Count" }),
+      item: h("input", { name: "item", value: t.item, spellcheck: "false", "aria-label": "Item" }),
+      budget: h("input", { name: "budget", type: "number", min: 1, max: 300, value: budgetFor(t.item), "aria-label": "Budget", title: "How many programs the agent may run (each up to a minute)" }),
+      config: h("select", { name: "config", class: "select", "aria-label": "Mode" }, h("option", { value: "efficient", text: "Efficient" }), h("option", { value: "full", text: "Full (model writes code)" })),
+    };
+    f.item.addEventListener("change", () => art.replaceChildren(sprite(f.item.value.trim().toLowerCase())));
+    return { t, f, el: h("div", { class: "ctask" }, art, h("div", {},
+      h("div", { class: "what" }, t.how === "model" ? "Get (read by the model)" : "Get", t.why ? h("small", { text: t.why }) : null),
+      h("div", { class: "cfields" }, h("label", {}, "Count", f.count), h("label", {}, "Item", f.item), h("label", {}, "Budget", f.budget), h("label", {}, "Mode", f.config)))) };
+  });
+  const go = h("button", { class: "btn primary go", type: "submit" }, icon("play"), tasks.length > 1 ? `Go (${tasks.length} tasks)` : "Go");
+  const hint = h("span", { class: "hint" });
+  const form = h("form", { class: "confirm" }, ...rows.map((r) => r.el), h("div", { class: "cactions" }, go, h("button", { class: "btn ghost", type: "button", onclick: () => { map.preview(null); msg.remove(); } }, "Cancel"), hint));
+  const lead = tasks.length > 1 ? h("p", {}, `That's ${tasks.length} tasks, done in order. Check them, then start.`)
+    : tasks[0].kind === "navigate" ? h("p", {}, "I'll walk to ", placeChip(tasks[0].label), ". ", h("span", { class: "muted", text: tasks[0].how === "map" ? "I found it on the explored map." : "Check the spot, then start." }))
+    : h("p", {}, tasks[0].how === "model" ? "I asked the model and read that as " : "Got it: ", itemChip(tasks[0].count, tasks[0].item), ". ", h("span", { class: "muted", text: "Change anything you like, then start." }));
+  const msg = botMsg(null, lead, form);
+  updateHint(hint);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (state.world !== "on") { hint.textContent = "Start the world first."; return; }
+    go.disabled = true; form.classList.add("done");
+    map.preview(null);
+    for (let i = 0; i < rows.length; i++) {
+      const { t, f } = rows[i];
+      const host = i === 0 ? msg : botMsg(null);
+      if (i === 0) msg.querySelector(".reply").replaceChildren(h("p", {}, tasks.length > 1 ? "On it. First:" : "On it."));
+      try { await startTask(host, t, f, i === 0 ? text : ""); }
+      catch (err) { host.querySelector(".reply").append(h("p", { class: "muted", text: `Couldn't start it: ${err.message}` })); break; }
+    }
+  };
+  setTimeout(() => go.focus({ preventScroll: true }), 60);
+}
+// Send one task; the server starts it or queues it, and the matching event attaches a card to `host`.
+function startTask(host, t, f, text) {
+  return new Promise(async (resolve, reject) => {
+    const timer = setTimeout(() => { if (adopt?.msg === host) adopt = null; resolve(); }, 4000);
+    adopt = { msg: host, resolve: () => { clearTimeout(timer); resolve(); } };
+    try {
+      if (t.kind === "navigate") render(await api("/api/navigate", { x: t.x, y: t.y, z: t.z, label: t.label, text }));
+      else render(await api("/api/run", { item: f.item.value.trim().toLowerCase(), count: +f.count.value, budget: +f.budget.value, config: f.config.value, text }));
+    } catch (err) { clearTimeout(timer); adopt = null; reject(err); }
+  });
+}
+function adoptHost(t) {   // the message a new card goes into
+  if (adopt) { const a = adopt; adopt = null; const reply = a.msg.querySelector(".reply"); setTimeout(a.resolve, 0); return reply; }
+  return botMsg(t).querySelector(".reply");
+}
+
+/* ================================================================ obtain runs (built from the real agent output) */
+function stepItem(text) {
+  const into = text.match(/ into ([a-z0-9_]+)/); if (into) return into[1];
+  const m = text.match(/^(?:mine|craft|smelt|place|kill|obtain)\s+(?:\d+\s+)?([a-z0-9_]+)/); if (!m) return null;
+  const drops = { iron_ore: "raw_iron", gold_ore: "raw_gold", copper_ore: "raw_copper", diamond_ore: "diamond", coal_ore: "coal", stone: "cobblestone" };
+  return text.startsWith("mine") ? (drops[m[1]] || m[1]) : m[1];
+}
+const runDur = (r) => r.result?.seconds != null ? r.result.seconds * 1000 : r.end ? r.end - r.start : null;
+function cardShell(art, title, sub, kids, kind = "obtain") {
+  const el = { state: h("span", { class: "state" }), bar: h("i"), sub: h("span", { text: sub }) };
+  const head = h("button", { class: "card-head", type: "button", "aria-expanded": "true" }, h("span", { class: "art" }, art),
+    h("span", { class: "card-title" }, h("b", { text: title }), el.sub), el.state, icon("down", "i chev"), h("span", { class: "bar", "aria-hidden": "true" }, el.bar));
+  el.card = h("div", { class: "card", "data-kind": kind }, head, h("div", { class: "card-body" }, h("div", {}, ...kids)));
+  head.onclick = () => { const c = el.card.classList.toggle("collapsed"); head.setAttribute("aria-expanded", !c); };
+  return el;
+}
+function newRun(row) {
+  const m = row.text.match(/^(\d+) ([a-z0-9_]+) \(budget (\d+), (\w+)\)/) || [];
+  const run = { kind: "obtain", count: +m[1] || 1, item: m[2] || "?", budget: +m[3] || 0, config: m[4] || "", start: parseTime(row.t), end: null, state: "planning", steps: [], result: null };
+  const steps = h("ol", { class: "steps", "aria-label": "Plan" }), wait = h("div", { class: "waiting" }, h("span", { class: "spinner" }), "Planning from the recipes…");
+  const result = h("div"), pre = h("pre");
+  run.el = { ...cardShell(sprite(run.item), `Get ${run.count} ${pretty(run.item)}`, `${run.config} mode · budget ${run.budget}`,
+    [wait, steps, result, h("details", { class: "tech" }, h("summary", {}, icon("chev"), "Technical details"), pre)]), steps, wait, result, pre };
+  run.el.card.id = `run-${runs.length}`;
+  adoptHost(row.t).append(run.el.card);
+  requestAnimationFrame(() => { if (nearBottom()) thread.scrollTop = thread.scrollHeight; });
+  runs.push(run); current = run;
+  setRunState(run, "planning");
+  return run;
+}
+const LABEL = { planning: "Planning", running: "Running", stopping: "Stopping", done: "Done", failed: "Failed", stopped: "Cancelled", queued: "Queued", arrived: "Arrived", cancelled: "Cancelled" };
+function setRunState(run, s) {
+  run.state = s;
+  const kids = [LABEL[s]];
+  if (["running", "stopping", "planning"].includes(s)) kids.push(h("span", { class: "mono", "data-elapsed": "" }));
+  else if (runDur(run) != null) kids.push(h("span", { class: "mono", text: fmtDur(runDur(run)) }));
+  run.el.state.dataset.s = s; run.el.state.replaceChildren(...kids); run.el.card.dataset.s = s;
+  if (!["running", "stopping", "planning"].includes(s)) run.el.wait.remove();
+  progress(run); tickElapsed(); renderTasks(); renderActivity();
+}
+function stepsDone(run) { const live = run.steps.filter((s) => s.el.isConnected); return [live.filter((s) => ["done", "skipped"].includes(s.s)).length, live.length]; }
+function progress(run) {
+  const [done, total] = stepsDone(run);
+  run.el.sub.textContent = `${run.config} mode · budget ${run.budget}${total ? ` · ${done} of ${total} steps` : ""}`;
+  const pct = run.result?.ok ? 100 : total ? done / total * 100 : 0;
+  run.el.bar.style.width = (["failed", "stopped"].includes(run.state) && !pct ? 100 : pct) + "%";
+}
+function stepEl(text, s = "pending") {
+  const item = stepItem(text);
+  const st = { text, s, el: h("li", { class: "step", "data-s": s }, h("span", { class: "ico" }), item ? sprite(item) : h("span"), h("span", { class: "label", text: text.replace(/_/g, " ") }), h("span", { class: "note" })) };
+  paintStep(st); return st;
+}
+function paintStep(st) { st.el.dataset.s = st.s; st.el.querySelector(".ico").replaceChildren({ running: h("span", { class: "spinner" }), done: icon("check"), failed: icon("x"), skipped: icon("dot") }[st.s] || h("span", { class: "ring" })); }
+function setStep(st, s, note) { st.s = s; paintStep(st); if (note != null) st.el.querySelector(".note").textContent = note; if (current) progress(current); }
+const runningStep = (run) => run.steps.find((s) => s.s === "running");
+function addEvent(run, ico, text) {
+  run.el.wait.remove();
+  const li = h("li", { class: "event" }, h("span"), icon(ico), h("span", { text }));
+  const anchor = runningStep(run) || [...run.steps].reverse().find((s) => s.s !== "pending");
+  if (anchor) { let after = anchor.el; while (after.nextElementSibling?.classList.contains("event")) after = after.nextElementSibling; after.after(li); }
+  else run.el.steps.append(li);
+}
+function addPlan(run, texts) { for (const t of texts) { const st = stepEl(t); run.steps.push(st); run.el.steps.append(st.el); } progress(run); renderActivity(); }
+function agentLine(run, line) {
+  run.el.pre.textContent += line + "\n";
+  const tline = line.trim(); let m;
+  if ((m = tline.match(/^plan: (.*)$/))) {
+    run.el.wait.remove();
+    if (/^FAILED/.test(m[1])) { addEvent(run, "alert", `Couldn't make a plan: ${m[1].replace(/^FAILED \(|\)$/g, "")}`); return; }
+    if (run.steps.length) run.el.steps.append(h("li", { class: "plan-break", text: "New plan" }));
+    addPlan(run, m[1].split(" | ").map((s) => s.replace(/^\*/, "")));
+    if (run.state === "planning") setRunState(run, "running");
+  } else if ((m = tline.match(/^- (.+)$/))) {
+    if (run.state === "planning") setRunState(run, "running");
+    const prev = runningStep(run); if (prev) setStep(prev, "done");
+    let st = run.steps.find((s) => s.s === "pending" && s.text === m[1]);
+    if (!st) { st = stepEl(m[1]); run.steps.push(st); run.el.steps.append(st.el); }
+    for (const s of run.steps) { if (s === st) break; if (s.s === "pending") setStep(s, "skipped"); }
+    setStep(st, "running"); st.started = Date.now(); renderActivity();
+  } else if ((m = tline.match(/^replan: (.*)$/))) {
+    const prev = runningStep(run); if (prev) setStep(prev, "failed", "didn't work");
+    run.steps.filter((s) => s.s === "pending").forEach((s) => { s.el.remove(); run.steps.splice(run.steps.indexOf(s), 1); });
+    run.el.steps.append(h("li", { class: "plan-break", text: "Re-planned" }));
+    addPlan(run, m[1].split(" | ").map((s) => s.replace(/^\*/, "")));
+  } else if ((m = tline.match(/^rest \((.+?)\): (\d+) s, (.*)$/))) {
+    const until = m[1].replace(", too weak", ""), why = m[3] === until ? "" : ` (${m[3]})`;
+    addEvent(run, "moon", `Rested ${m[2]} s until ${until}${m[1].includes("too weak") ? ", too weak to work at night" : ""}${why}`);
+  } else if ((m = tline.match(/^saved skill (.+)$/))) {
+    addEvent(run, "book", `Saved a new skill: ${m[1]}`);
+  } else if ((m = tline.match(/^=> (SUCCESS|FAILED): (.*) \((\d+) attempts, ([\d.]+)s, budget left (\d+)\)$/))) {
+    const ok = m[1] === "SUCCESS";
+    const prev = runningStep(run); if (prev) setStep(prev, ok ? "done" : "failed");
+    if (ok) run.steps.filter((s) => s.s === "pending").forEach((s) => setStep(s, "skipped", "not needed"));
+    run.result = { ok, reason: m[2], attempts: +m[3], seconds: +m[4] };
+    run.el.result.replaceChildren(h("div", { class: "result " + (ok ? "ok" : "bad") }, icon(ok ? "check" : "alert"),
+      h("div", {}, ok ? `Got ${run.count} ${pretty(run.item)}.` : `Didn't get ${run.count} ${pretty(run.item)}.`, h("small", { text: `${m[2]} · ${m[3]} programs · ${fmtDur(+m[4] * 1000)}` }))));
+    progress(run);
+  } else if ((m = tline.match(/^Stopped: (.*)$/))) addEvent(run, "alert", `Stopped: ${m[1]}`);
+  if (nearBottom()) thread.scrollTop = thread.scrollHeight;
+}
+function taskEvent(row) {
+  const t = row.text;
+  if (/^\d+ [a-z0-9_]+ \(budget/.test(t)) return newRun(row);
+  const run = current; if (!run) return;
+  if (/^stopping after/.test(t)) return setRunState(run, "stopping");
+  if (/^(finished|ended|killed)/.test(t)) {
+    run.end = parseTime(row.t);
+    const prev = runningStep(run);
+    if (/^killed/.test(t) || (!run.result && run.state === "stopping")) {
+      if (prev) setStep(prev, "failed", "stopped");
+      run.el.result.replaceChildren(h("div", { class: "result stop" }, icon("stop"), h("div", {}, "Cancelled before it finished.", h("small", { text: /^killed/.test(t) ? "The agent was stopped right away." : "The agent finished its program, then stopped." }))));
+      setRunState(run, "stopped");
+    } else if (run.result) setRunState(run, run.result.ok ? "done" : "failed");
+    else {
+      if (prev) setStep(prev, "failed");
+      run.el.result.replaceChildren(h("div", { class: "result bad" }, icon("alert"), h("div", {}, "The agent stopped with an error.", h("small", { text: `${t}. Open technical details for its output.` }))));
+      setRunState(run, "failed");
+    }
+    current = null;
+  }
+}
+
+/* ================================================================ walks (from the server's nav events) */
+function navEvent(row) {
+  let e; try { e = JSON.parse(row.text); } catch { return; }
+  if (e.op === "start") {
+    const w = { kind: "navigate", label: e.label, x: e.x, y: e.y, z: e.z, startDist: e.dist, dist: e.dist, start: parseTime(row.t), end: null, state: "running" };
+    const info = h("div", { class: "navinfo" }, h("div", {}, h("span", { text: "Target" }), h("b", { text: `${e.x} ${e.y} ${e.z}` })),
+      h("div", {}, h("span", { text: "Distance" }), w.distEl = h("b", { text: e.dist != null ? `${Math.round(e.dist)} m` : "–" })),
+      h("div", {}, h("span", { text: "Moves" }), w.movesEl = h("b", { text: "0" })));
+    w.result = h("div");
+    w.el = cardShell(sprite("compass_00"), `Walk to ${e.label}`, "with the pathfinder", [info, w.result,
+      h("div", { class: "cactions" }, w.cancel = h("button", { class: "btn sm", type: "button", onclick: () => api("/api/navigate/cancel", {}).catch((err) => toast(err.message, "err")) }, icon("stop"), "Cancel walk"),
+        h("button", { class: "btn sm ghost", type: "button", onclick: () => { activateTab("world"); map.focus(e.x, e.z); } }, "Show on map"))], "navigate");
+    w.moves = 0;
+    adoptHost(row.t).append(w.el.card);
+    walks.push(w); walk = w; setWalk(w, "running");
+    map.setTarget({ x: e.x, y: e.y, z: e.z, label: e.label });
+  } else if (!walk) return;
+  else if (e.op === "progress") {
+    walk.dist = e.dist; walk.moves++;
+    walk.distEl.textContent = `${Math.round(e.dist)} m`; walk.movesEl.textContent = walk.moves;
+    setWalk(walk, walk.state);
+  } else if (e.op === "cancelling") { setWalk(walk, "stopping"); walk.cancel.disabled = true; }
+  else if (["arrived", "failed", "cancelled"].includes(e.op)) {
+    walk.end = parseTime(row.t); walk.cancel.closest(".cactions").remove();
+    walk.result.replaceChildren(h("div", { class: "result " + (e.op === "arrived" ? "ok" : e.op === "failed" ? "bad" : "stop") }, icon(e.op === "arrived" ? "check" : e.op === "failed" ? "alert" : "stop"),
+      h("div", {}, { arrived: `Arrived at ${walk.label}.`, failed: `Didn't reach ${walk.label}.`, cancelled: "Walk cancelled." }[e.op], h("small", { text: `${e.why} · ${fmtDur(walk.end - walk.start)}` }))));
+    setWalk(walk, e.op); map.setTarget(null); walk = null;
+  }
+}
+function setWalk(w, s) {
+  w.state = s;
+  const live = ["running", "stopping"].includes(s);
+  w.el.state.dataset.s = s; w.el.card.dataset.s = s;
+  w.el.state.replaceChildren(LABEL[s], live ? h("span", { class: "mono", "data-elapsed": "" }) : w.end ? h("span", { class: "mono", text: fmtDur(w.end - w.start) }) : "");
+  const pct = s === "arrived" ? 100 : w.startDist ? Math.max(0, Math.min(100, (1 - w.dist / w.startDist) * 100)) : 0;
+  w.el.bar.style.width = (["failed", "cancelled"].includes(s) && !pct ? 100 : pct) + "%";
+  w.el.sub.textContent = live ? "with the pathfinder" : `${w.x} ${w.y} ${w.z}`;
+  tickElapsed(); renderTasks(); renderActivity();
+}
+
+/* ================================================================ queue events */
+function queueEvent(row) {
+  let e; try { e = JSON.parse(row.text); } catch { return; }
+  if (e.op === "add") {
+    const reply = adoptHost(row.t);
+    const el = cardShell(e.kind === "navigate" ? sprite("compass_00") : sprite(e.item), e.kind === "navigate" ? `Walk to ${e.label}` : `Get ${e.label}`, "waits for the current task", [
+      h("div", { class: "cactions" }, h("button", { class: "btn sm", type: "button", onclick: () => api("/api/queue/remove", { id: e.id }).catch((err) => toast(err.message, "err")) }, icon("x"), "Remove from queue"))], e.kind);
+    el.state.dataset.s = "queued"; el.card.dataset.s = "queued"; el.state.textContent = "Queued";
+    reply.append(el.card);
+    queued.set(e.id, { el, reply, job: e });
+  } else if (e.op === "remove") {
+    const q = queued.get(e.id); if (!q) return;
+    q.el.state.dataset.s = "cancelled"; q.el.card.dataset.s = "cancelled"; q.el.state.textContent = "Removed";
+    q.el.sub.textContent = "taken off the queue"; q.el.card.querySelector(".cactions")?.remove(); q.el.card.classList.add("collapsed");
+    queued.delete(e.id);
+  } else if (e.op === "start") {
+    const q = queued.get(e.id); if (!q) return;
+    q.el.card.remove(); queued.delete(e.id);
+    adopt = { msg: q.reply.closest(".msg"), resolve: () => {} };   // the run or walk card takes its place
+  }
+  renderTasks();
+}
+
+function handle(row) {
+  if (row.kind === "command") { if (!adopt) userMsg(row.text, row.t); return; }
+  if (row.kind === "task") return taskEvent(row);
+  if (row.kind === "agent") { if (current) agentLine(current, row.text); return; }
+  if (row.kind === "nav") return navEvent(row);
+  if (row.kind === "queue") return queueEvent(row);
+  if (row.kind === "places") return loadPlaces();
+  if (row.kind === "reveal") return revealEvent(row);
+  if (row.kind === "world") {
+    lastWorldMsg = row.text; renderOverlay();
+    if (/^ready:/.test(row.text)) sysNote(`World ready · seed ${state.seed ?? ""} · join ${state.join || "localhost:" + state.mc_port} to watch`);
+    else if (row.text === "stopped") sysNote("World stopped");
+    return;
+  }
+  if (row.kind === "error") { lastWorldMsg = row.text; renderOverlay(); sysNote(row.text, true); }
+}
+
+/* elapsed timers */
+function tickElapsed() {
+  document.querySelectorAll("[data-elapsed]").forEach((el) => {
+    const r = runs.find((x) => x.el.state.contains(el)) || walks.find((x) => x.el.state.contains(el));
+    if (r) el.textContent = fmtDur(Date.now() - r.start);
+  });
+  const act = document.querySelector("#activity [data-step-elapsed]");
+  if (act && current) { const st = runningStep(current); if (st?.started) act.textContent = fmtDur(Date.now() - st.started) + " on step"; }
+}
+setInterval(tickElapsed, 1000);
+
+/* ================================================================ task drawer */
+$("tasksToggle").onclick = () => {
+  const open = $("drawer").classList.toggle("open");
+  $("tasksToggle").setAttribute("aria-expanded", open);
+};
+function renderTasks() {
+  const all = [...runs, ...walks].sort((a, b) => a.start - b.start);
+  const live = all.filter((r) => ["running", "stopping", "planning"].includes(r.state));
+  const q = state.queue || [];
+  const sum = $("tasksSum");
+  sum.replaceChildren(...[live.length ? h("span", { class: "live-dot" }) : null, "Tasks",
+    live.length || q.length || all.length ? h("span", { class: "n", text: [live.length && `${live.length} running`, q.length && `${q.length} queued`, !live.length && !q.length && `${all.length}`].filter(Boolean).join(" · ") }) : null].filter(Boolean));
+  const row = (r) => h("button", { class: "trow", type: "button", onclick: () => { activateTab("chat"); r.el.card.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); } },
+    r.kind === "navigate" ? sprite("compass_00") : sprite(r.item),
+    h("span", {}, r.kind === "navigate" ? `Walk to ${r.label}` : `${r.count} ${pretty(r.item)}`, h("small", { text: `${r.start.toTimeString().slice(0, 5)}${r.end ? " · " + fmtDur((runDur(r) ?? (r.end - r.start))) : ""}` })),
+    h("span", { class: "state", "data-s": r.state, text: LABEL[r.state] }));
+  const group = (title, kids, none) => h("div", { class: "tgroup" }, h("h3", { text: title }), ...(kids.length ? kids : [h("div", { class: "tnone", text: none })]));
+  $("taskList").replaceChildren(
+    group("Now", live.map(row), "Nothing running."),
+    group("Queued", q.map((j) => h("div", { class: "trow" }, j.kind === "navigate" ? sprite("compass_00") : sprite(j.item),
+      h("span", {}, j.kind === "navigate" ? `Walk to ${j.label}` : `Get ${j.label}`, h("small", { text: `#${j.id}` })),
+      h("button", { class: "x", type: "button", "aria-label": "Remove from queue", onclick: () => api("/api/queue/remove", { id: j.id }).catch((err) => toast(err.message, "err")) }, icon("x")))), "Nothing waiting."),
+    group("Finished", all.filter((r) => !live.includes(r)).reverse().map(row), "Finished tasks show up here."));
+}
+
+/* ================================================================ now (bot panel) */
+function renderActivity() {
+  const box = $("activity");
+  const pill = (st, label) => h("span", { class: "state", "data-s": st }, label);
+  const last = [...runs, ...walks].sort((a, b) => a.start - b.start).at(-1);
+  let top, title, sub = null, meter = null;
+  if (state.world !== "on") {
+    top = [pill("idle", { starting: "Starting", stopping: "Stopping" }[state.world] || "No world")];
+    title = state.world === "starting" ? "The world is starting" : "No bot yet"; sub = "Start a world to give the bot a task.";
+  } else if (current && ["running", "stopping", "planning"].includes(current.state)) {
+    const st = runningStep(current), [done, total] = stepsDone(current);
+    top = [pill(current.state, LABEL[current.state]), st?.started ? h("span", { class: "mono", "data-step-elapsed": "" }) : null];
+    title = current.state === "stopping" ? "Finishing its program, then stopping" : st ? pretty(st.text) : "Planning from the recipes";
+    sub = h("span", {}, "Task ", itemChip(current.count, current.item));
+    if (total) { const fill = h("i"); requestAnimationFrame(() => { fill.style.width = `${done / total * 100}%`; }); meter = h("div", { class: "meter" }, h("span", { class: "track" }, fill), `${done}/${total} steps`); }
+  } else if (walk) {
+    top = [pill(walk.state, LABEL[walk.state])];
+    title = `Walking to ${walk.label}`; sub = walk.dist != null ? `${Math.round(walk.dist)} m to go` : "";
+    if (walk.startDist) { const fill = h("i"); const pct = Math.max(0, Math.min(100, (1 - walk.dist / walk.startDist) * 100)); requestAnimationFrame(() => { fill.style.width = `${pct}%`; }); meter = h("div", { class: "meter walk" }, h("span", { class: "track" }, fill), `${Math.round(pct)}%`); }
+  } else if (last) {
+    top = [pill(last.state, LABEL[last.state])];
+    title = last.kind === "navigate" ? `Walk to ${last.label}` : `${last.count} ${pretty(last.item)}`; sub = "Waiting for the next command.";
+  } else { top = [pill("idle", "Idle")]; title = "Waiting for a command"; sub = "Tell CraftMind what to do, or pick a spot on the map."; }
+  box.replaceChildren(...[h("div", { class: "now-top" }, ...top), h("div", {}, h("b", { text: title }), sub ? h("div", { class: "sub" }, sub) : null), meter].filter(Boolean));
+  tickElapsed();
+}
+
+/* ================================================================ telemetry */
+function hudIcons(box, value, kind) {
+  const names = kind === "heart" ? ["full", "half", "container"] : ["food_full", "food_half", "food_empty"];
+  if (!box.children.length) emptyIcons(box, names[2]);
+  [...box.children].forEach((img, i) => {
+    const v = value - i * 2, src = `/tex/hud/${v >= 2 ? names[0] : v === 1 ? names[1] : names[2]}.png`;
+    if (!img.src.endsWith(src)) { img.src = src; if (!REDUCED) { img.classList.remove("pop"); void img.offsetWidth; img.classList.add("pop"); } }
+  });
+  box.classList.remove("off"); box.classList.toggle("low", value <= 6); box.closest(".vital").classList.toggle("low", value <= 6);
+}
+function emptyIcons(box, name) { box.replaceChildren(...Array.from({ length: 10 }, () => h("img", { class: "px", alt: "", src: `/tex/hud/${name}.png` }))); }
+function tween(el, to) {
+  const from = parseFloat(el.dataset.v ?? to); el.dataset.v = to;
+  if (REDUCED || from === to || isNaN(from)) { el.textContent = Math.round(to); return; }
+  const t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function vitalVal(id, v) {
+  const el = $(id);
+  if (v == null) { el.replaceChildren("–"); return; }
+  let n = el.querySelector("[data-n]");
+  if (!n) { n = h("span", { "data-n": "" }); el.replaceChildren(n, h("small", { text: "/20" })); }
+  tween(n, v);
+}
+const handIcon = () => { const i = icon("hand"); i.style.color = "var(--text-3)"; return i; };
+let prevInv = null;
+function resetVitals() {
+  obs = null; botOk = false;
+  emptyIcons($("hearts"), "container"); emptyIcons($("foods"), "food_empty");
+  ["hearts", "foods"].forEach((id) => { $(id).classList.add("off"); $(id).classList.remove("low"); $(id).closest(".vital").classList.remove("low"); });
+  $("hudAside").textContent = "no bot";
+  vitalVal("hpVal", null); vitalVal("foodVal", null);
+  ["biome", "time", "dim", "held"].forEach((id) => { $(id).textContent = "–"; });
+  $("xyz").querySelectorAll("[data-axis]").forEach((b) => { b.textContent = "–"; delete b.dataset.v; });
+  const well = $("handWell"); well.classList.remove("on"); well.replaceChildren(handIcon()); delete well.dataset.item;
+  prevInv = null; renderInventory(null); renderNearby(null); renderConn(); renderMini();
+  bstat = null; $("armorRow").hidden = $("airRow").hidden = $("xpRow").hidden = $("statusNote").hidden = true; $("armors").replaceChildren();
+}
+function renderConn() {
+  const b = $("connBot");
+  if (state.world !== "on") { b.dataset.s = ""; b.textContent = "Offline"; return; }
+  const stale = Date.now() - lastObsAt > 10000;
+  b.dataset.s = botOk && !stale ? "ok" : lastObsAt ? "bad" : "wait";
+  b.textContent = botOk && !stale ? "Connected" : lastObsAt ? "Not responding" : "Connecting";
+}
+function clockFrame(t) { return String(Math.round((((t - 6000) % 24000 + 24000) % 24000) / 24000 * 64) % 64).padStart(2, "0"); }
+function timeText(t) { const mins = Math.floor(((t / 1000 + 6) % 24) * 60); return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; }
+function renderObs(o) {
+  obs = o; botOk = true; lastObsAt = Date.now();
+  $("hudAside").textContent = "live";
+  hudIcons($("hearts"), o.health ?? 0, "heart"); hudIcons($("foods"), o.food ?? 0, "food");
+  vitalVal("hpVal", o.health ?? 0); vitalVal("foodVal", o.food ?? 0);
+  const p = o.position || {};
+  for (const a of ["x", "y", "z"]) tween($("xyz").querySelector(`[data-axis=${a}]`), Math.round(p[a] ?? 0));
+  $("biome").textContent = cap(o.biome || "unknown");
+  $("clock").src = `/tex/item/clock_${clockFrame(o.time_of_day ?? 0)}.png`;
+  $("time").replaceChildren(bstat && typeof bstat.day === "number" ? `Day ${bstat.day} · ${timeText(o.time_of_day ?? 0)}` : timeText(o.time_of_day ?? 0), h("small", { text: o.is_night ? "night" : "day" }));
+  $("dim").textContent = cap(o.dimension || "overworld");
+  $("dimIco").src = `/tex/item/${/nether/.test(o.dimension) ? "netherrack" : /end/.test(o.dimension) ? "end_stone" : "grass_block"}.png`;
+  $("nowClock").src = $("clock").src;
+  const well = $("handWell");
+  if (o.equipped) { if (well.dataset.item !== o.equipped) { well.replaceChildren(sprite(o.equipped)); well.dataset.item = o.equipped; } well.classList.add("on"); $("held").textContent = cap(o.equipped); }
+  else { if (well.dataset.item) { well.replaceChildren(handIcon()); delete well.dataset.item; } well.classList.remove("on"); $("held").textContent = "Nothing"; }
+  renderInventory(o.inventory || {}, o.equipped); renderNearby(o); renderConn(); renderMini();
+  map.update(o);
+}
+function renderMini() {
+  $("mini").replaceChildren(...(obs ? [h("span", {}, h("img", { class: "px", src: "/tex/hud/full.png", alt: "Health" }), `${obs.health}`), h("span", {}, h("img", { class: "px", src: "/tex/hud/food_full.png", alt: "Hunger" }), `${obs.food}`)] : []));
+  $("mini").hidden = !obs;
+}
+const ORDER = (n) => /_(sword|axe|pickaxe|shovel|hoe)$/.test(n) ? 0 : /_(helmet|chestplate|leggings|boots)$|^shield$/.test(n) ? 1 : 2;
+function renderInventory(inv, held) {
+  const box = $("inv");
+  const items = inv ? Object.entries(inv).sort((a, b) => ORDER(a[0]) - ORDER(b[0]) || b[1] - a[1]) : [];
+  $("invAside").textContent = inv ? `${items.length} kind${items.length === 1 ? "" : "s"} · ${items.reduce((s, [, n]) => s + n, 0)} items` : "";
+  const cols = 6, slots = Math.max(cols, Math.ceil(items.length / cols) * cols);
+  const before = prevInv; prevInv = inv ? { ...inv } : null;
+  const els = [];
+  for (let i = 0; i < slots; i++) {
+    const it = items[i];
+    if (!it) { els.push(h("div", { class: "slot", "aria-hidden": "true" })); continue; }
+    const [name, n] = it, col = i % cols, edge = col >= cols - 2 ? " edge-r" : col <= 1 ? " edge-l" : "";
+    const changed = before && before[name] !== n && !REDUCED;
+    els.push(h("div", { class: "slot filled" + edge + (name === held ? " held" : "") + (changed ? " bump" : ""), tabindex: 0, "aria-label": `${pretty(name)}, ${n}${name === held ? ", in hand" : ""}` },
+      sprite(name), n > 1 ? h("span", { class: "n", text: n }) : null,
+      h("span", { class: "tip", role: "tooltip" }, cap(name), h("small", { text: `×${n}${name === held ? " · in hand" : ""}` }))));
+  }
+  if (inv && !items.length) els.unshift(h("div", { class: "inv-empty", text: "Empty. Everything the bot picks up lands here." }));
+  if (!inv) els.unshift(h("div", { class: "inv-empty", text: state.world === "on" ? "Waiting for the bot…" : "No bot in the world yet." }));
+  box.replaceChildren(...els);
+}
+const RARE = /_ore$|_log$|ancient_debris|^chest$|^crafting_table$|^furnace$/;
+function renderNearby(o) {
+  const box = $("nearby");
+  if (!o) { box.replaceChildren(h("span", { class: "none", text: "No bot yet." })); $("nearbyAside").textContent = ""; delete box.dataset.key; return; }
+  const list = Object.entries(o.nearby_blocks || {}).sort((a, b) => (RARE.test(b[0]) - RARE.test(a[0])) || b[1].count - a[1].count);
+  $("nearbyAside").textContent = "within 16 blocks";
+  const key = list.map(([n, e]) => n + e.count).join(); if (box.dataset.key === key) return; box.dataset.key = key;
+  const shown = list.slice(0, 10);
+  box.replaceChildren(...(shown.length ? shown.map(([name, e]) => h("span", { class: "blk" + (RARE.test(name) ? " rare" : ""), title: `${cap(name)}: ${e.count} seen, nearest at ${e.nearest.x} ${e.nearest.y} ${e.nearest.z}` }, sprite(name), pretty(name), h("b", { text: e.count })))
+    : [h("span", { class: "none", text: "Nothing seen yet." })]), ...(list.length > shown.length ? [h("span", { class: "none", style: "align-self:center", text: `+${list.length - shown.length} more` })] : []));
+}
+
+/* ================================================================ places (home, waypoints) */
+async function loadPlaces() { try { places = await api("/api/places"); map.draw(); } catch {} }
+
+/* ================================================================ the map */
+const map = (() => {
+  const box = $("mapbox"), canvas = $("map"), ctx = canvas.getContext("2d");
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const COLORS = { hostile: css("--red"), passive: "#c9d4c8", player: css("--blue") };
+  const FACES = { zombie: ["zombie/zombie", 8, 8, 8, 8], husk: ["zombie/husk", 8, 8, 8, 8], drowned: ["zombie/drowned", 8, 8, 8, 8],
+    skeleton: ["skeleton/skeleton", 8, 8, 8, 8], stray: ["skeleton/stray", 8, 8, 8, 8], creeper: ["creeper/creeper", 8, 8, 8, 8],
+    spider: ["spider/spider", 40, 12, 8, 8], cave_spider: ["spider/cave_spider", 40, 12, 8, 8], enderman: ["enderman/enderman", 8, 8, 8, 8],
+    cow: ["cow/cow", 6, 6, 8, 8], pig: ["pig/pig", 8, 8, 8, 8], sheep: ["sheep/sheep", 8, 8, 6, 6], chicken: ["chicken", 3, 3, 4, 6] };
+  const skins = {};
+  const skin = (file) => { if (!skins[file]) { skins[file] = new Image(); skins[file].src = `/tex/entity/${file}.png`; skins[file].onload = draw; } return skins[file]; };
+  let bd = null, ripple = 0, picked = false, facingYaw = null, revealArea = null;
+  // An item to stand for each structure kind (the game has no structure icons).
+  const STRUCT_ICON = { village: "bell", mineshaft: "rail", ruined_portal: "obsidian", shipwreck: "oak_boat", ocean_ruin: "prismarine_shard",
+    desert_pyramid: "sandstone", jungle_pyramid: "mossy_cobblestone", igloo: "snowball", swamp_hut: "cauldron", pillager_outpost: "crossbow_standby",
+    trial_chambers: "trial_key", stronghold: "ender_eye" };   // the bot as drawn (eases toward the real position), the selection ripple
+  const layers = { mobs: true, items: true, ores: true, stations: true, places: true, trail: true, grid: true, structures: true };
+  const chunks = new Map();   // "cx,cz" -> {v, h, d, c, n, i, img (16×16 canvas)}
+  const trail = [];
+  const sprites = {};
+  const img = (name) => { if (!sprites[name]) { sprites[name] = new Image(); sprites[name].src = `/tex/item/${name}.png`; sprites[name].onload = draw; } return sprites[name]; };
+  let W = 0, H = 0, dpr = 1;
+  let cam = { x: 0, z: 0, s: 6 }, goal = { x: 0, z: 0, s: 6 }, follow = true, radius = 48;
+  let data = null, bot = null, heading = null, target = null, preview = null, selected = null, hover = null;
+  let animating = false, last = 0;
+
+  function size() {
+    const r = canvas.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+    W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+    setRange(radius, true); draw();
+  }
+  new ResizeObserver(size).observe(canvas);
+  const sx = (x) => W / 2 + (x - cam.x) * cam.s, sz = (z) => H / 2 + (z - cam.z) * cam.s;
+  const wx = (px) => cam.x + (px - W / 2) / cam.s, wz = (py) => cam.z + (py - H / 2) / cam.s;
+  const clampS = (s) => Math.max(.7, Math.min(28, s));
+
+  /* camera: glides to `goal` (exponential ease, frame-rate independent) */
+  function animate() {
+    if (animating) return; animating = true; last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(64, now - last); last = now;
+      const k = REDUCED ? 1 : 1 - Math.exp(-dt / 140), kb = REDUCED ? 1 : 1 - Math.exp(-dt / 260);
+      cam.x += (goal.x - cam.x) * k; cam.z += (goal.z - cam.z) * k; cam.s += (goal.s - cam.s) * k;
+      const camDone = Math.abs(goal.x - cam.x) < .01 && Math.abs(goal.z - cam.z) < .01 && Math.abs(goal.s - cam.s) < .002;
+      if (camDone) cam = { ...goal };
+      let botDone = true;
+      if (bot && bd) { bd.x += (bot.x - bd.x) * kb; bd.z += (bot.z - bd.z) * kb; botDone = Math.hypot(bot.x - bd.x, bot.z - bd.z) < .02; if (botDone) bd = { ...bot }; }
+      draw();
+      const live = !REDUCED && (target || now - ripple < 600);
+      if (!camDone || !botDone || live) requestAnimationFrame(step); else { animating = false; terrainSoon(); }
+    };
+    requestAnimationFrame(step);
+  }
+  function setRange(r, instant) {
+    radius = r; goal.s = clampS(Math.min(W, H) / (r * 2) || 6);
+    if (instant) cam.s = goal.s; else animate();
+    document.querySelectorAll("#zoomSeg button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.r === r));
+  }
+  function setFollow(on) {
+    follow = on; $("recenter").setAttribute("aria-pressed", on);
+    if (on && bot) { goal.x = bot.x; goal.z = bot.z; animate(); }
+  }
+  function zoomBy(f, px = W / 2, py = H / 2) {
+    const ax = wx(px), az = wz(py), s = clampS(goal.s * f);
+    goal.s = s;
+    if (!follow) { goal.x = ax - (px - W / 2) / s; goal.z = az - (py - H / 2) / s; }
+    document.querySelectorAll("#zoomSeg button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    animate();
+  }
+
+  /* terrain: real chunks from the world's region files, shaded like an in-game map */
+  let fetching = false, tTimer = null;
+  function terrainSoon(ms = 350) { clearTimeout(tTimer); tTimer = setTimeout(fetchTerrain, ms); }
+  async function fetchTerrain() {
+    if (state.world !== "on" || fetching || !W) return;
+    const pad = 1;
+    let cx0 = Math.floor(wx(0) / 16) - pad, cx1 = Math.floor(wx(W) / 16) + pad, cz0 = Math.floor(wz(0) / 16) - pad, cz1 = Math.floor(wz(H) / 16) + pad;
+    const ccx = Math.floor(cam.x / 16), ccz = Math.floor(cam.z / 16);
+    cx0 = Math.max(cx0, ccx - 14); cx1 = Math.min(cx1, ccx + 15); cz0 = Math.max(cz0, ccz - 14); cz1 = Math.min(cz1, ccz + 15);
+    const known = {};
+    for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) { const c = chunks.get(`${cx},${cz}`); if (c) known[`${cx},${cz}`] = c.v; }
+    fetching = true;
+    $("loadingTag").hidden = chunks.size > 0;
+    try {
+      const r = await api("/api/terrain", { cx0, cz0, cx1, cz1, known });
+      for (const c of r.chunks) chunks.set(`${c.cx},${c.cz}`, c);
+      for (const c of r.chunks) { shade(c); const s = chunks.get(`${c.cx},${c.cz + 1}`); if (s) shade(s); }
+      if (r.chunks.length) draw();
+    } catch {}
+    fetching = false;
+    $("loadingTag").hidden = true;
+  }
+  setInterval(() => { if (state.world === "on") fetchTerrain(); }, 10000);
+  function shade(c) {
+    const north = chunks.get(`${c.cx},${c.cz - 1}`);
+    const cv = c.img || (c.img = Object.assign(document.createElement("canvas"), { width: 16, height: 16 }));
+    const g = cv.getContext("2d"), im = g.createImageData(16, 16);
+    for (let k = 0; k < 256; k++) {
+      const x = k & 15, z = k >> 4, col = c.c[k], hh = c.h[k];
+      const nh = z > 0 ? c.h[k - 16] : north ? north.h[k + 240] : hh;
+      let f;
+      if (c.d[k] > 0 || col === 0x4040ff) { const q = c.d[k] * .1 + ((x + z) & 1) * .2; f = q < .5 ? 255 : q > .9 ? 180 : 220; }
+      else f = hh > nh ? 255 : hh < nh ? 180 : 220;
+      im.data[k * 4] = (col >> 16 & 255) * f / 255; im.data[k * 4 + 1] = (col >> 8 & 255) * f / 255; im.data[k * 4 + 2] = (col & 255) * f / 255; im.data[k * 4 + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  }
+  function columnAt(x, z) {
+    const c = chunks.get(`${Math.floor(x / 16)},${Math.floor(z / 16)}`); if (!c) return null;
+    const k = ((((z % 16) + 16) % 16) << 4) | (((x % 16) + 16) % 16);
+    return { name: c.n[c.i[k]], y: c.h[k], depth: c.d[k] };
+  }
+
+  /* live data */
+  function update(o) {
+    data = o; const p = o.position; if (!p) return;
+    const prev = trail.at(-1);
+    if (!prev || Math.hypot(prev.x - p.x, prev.z - p.z) > .8) {
+      if (prev && Math.hypot(prev.x - p.x, prev.z - p.z) < 12) heading = Math.atan2(p.z - prev.z, p.x - prev.x);
+      trail.push({ x: p.x, z: p.z }); if (trail.length > 400) trail.shift();
+    }
+    const first = !bot; bot = { x: p.x, y: p.y, z: p.z };
+    if (first || !bd) bd = { ...bot };
+    if (follow) { goal.x = p.x; goal.z = p.z; if (first) { cam.x = p.x; cam.z = p.z; terrainSoon(0); } }
+    animate(); readout(); hint();
+  }
+
+  /* drawing */
+  function draw() {
+    if (!W) return;
+    ctx.fillStyle = "#0c120e"; ctx.fillRect(0, 0, W, H);
+    const s = cam.s;
+    // terrain
+    const cx0 = Math.floor(wx(0) / 16), cx1 = Math.floor(wx(W) / 16), cz0 = Math.floor(wz(0) / 16), cz1 = Math.floor(wz(H) / 16);
+    for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
+      const c = chunks.get(`${cx},${cz}`); if (!c?.img) continue;
+      const x = sx(cx * 16), y = sz(cz * 16), size = 16 * s;
+      ctx.drawImage(c.img, Math.floor(x), Math.floor(y), Math.ceil(size + (x % 1 ? 1 : 0)), Math.ceil(size + (y % 1 ? 1 : 0)));
+    }
+    if (chunks.size) { ctx.fillStyle = "rgba(12,18,14,.08)"; ctx.fillRect(0, 0, W, H); }   // sits the terrain into the dark UI
+    // grid
+    const lines = [];
+    if (layers.grid && s >= 1.4) {
+      ctx.lineWidth = 1;
+      for (let cx = cx0; cx <= cx1 + 1; cx++) { const x = Math.round(sx(cx * 16)) + .5; ctx.strokeStyle = "rgba(12,18,14,.38)"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); lines.push(["x", cx * 16, x]); }
+      for (let cz = cz0; cz <= cz1 + 1; cz++) { const y = Math.round(sz(cz * 16)) + .5; ctx.strokeStyle = "rgba(12,18,14,.38)"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); lines.push(["z", cz * 16, y]); }
+      if (s >= 18) {
+        ctx.strokeStyle = "rgba(12,18,14,.14)";
+        for (let x = Math.floor(wx(0)); x <= wx(W); x++) { const px = Math.round(sx(x)) + .5; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke(); }
+        for (let z = Math.floor(wz(0)); z <= wz(H); z++) { const py = Math.round(sz(z)) + .5; ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke(); }
+      }
+    }
+    const labels = [];
+    if (revealArea) {   // the area being generated
+      const [a, b, c, d] = revealArea, x0 = sx(a * 16), y0 = sz(b * 16), x1 = sx((c + 1) * 16), y1 = sz((d + 1) * 16);
+      ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(213,166,83,.8)";
+      ctx.strokeRect(Math.round(x0) + .5, Math.round(y0) + .5, Math.round(x1 - x0), Math.round(y1 - y0)); ctx.setLineDash([]);
+    }
+    // places
+    if (layers.structures && places?.structures) for (const st of places.structures) {
+      let px = sx(st.x + .5), py = sz(st.z + .5); const inside = px > 20 && px < W - 20 && py > 20 && py < H - 20;
+      if (!inside && bd) { const ang = Math.atan2(py - H / 2, px - W / 2), rr = Math.min(W, H) / 2 - 26; px = W / 2 + Math.cos(ang) * rr; py = H / 2 + Math.sin(ang) * rr; }
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.fillStyle = "rgba(12,18,14,.92)"; ctx.beginPath(); ctx.roundRect(px - 13, py - 13, 26, 26, 6); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = "#6ba9d6"; ctx.lineWidth = 1.5; ctx.stroke();
+      const im = img(STRUCT_ICON[st.kind] || "map"); if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(px - 9), Math.round(py - 9), 18, 18);
+      const d = bot ? Math.round(Math.hypot(bot.x - st.x, bot.z - st.z)) : null;
+      labels.push([inside ? cap(st.label) : `${cap(st.label)} · ${d}m`, px, py - 18, "name"]);
+    }
+    if (layers.places && places) {
+      for (const w of places.waypoints || []) marker("waypoint", sx(w.x + .5), sz(w.z + .5), w.name, labels);
+      if (places.home) marker("home", sx(places.home.x + .5), sz(places.home.z + .5), "Home", labels);
+    }
+    if (data) {
+      if (layers.trail && trail.length > 1) {
+        ctx.lineWidth = 2; ctx.lineCap = "round";
+        for (let i = 1; i < trail.length; i++) { ctx.strokeStyle = `rgba(213,166,83,${(.12 + i / trail.length * .6).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(sx(trail[i - 1].x), sz(trail[i - 1].z)); ctx.lineTo(sx(trail[i].x), sz(trail[i].z)); ctx.stroke(); }
+      }
+      if (layers.ores) for (const [name, e] of Object.entries(data.nearby_blocks || {})) {
+        if (!/_ore$|_log$|ancient_debris/.test(name) || !e.nearest) continue;
+        const px = sx(e.nearest.x + .5), py = sz(e.nearest.z + .5), r = Math.max(6, Math.min(10, s * .6));
+        ctx.fillStyle = "rgba(12,18,14,.8)"; ctx.fillRect(Math.round(px - r - 2), Math.round(py - r - 2), r * 2 + 4, r * 2 + 4);
+        const im = img(name); if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(px - r), Math.round(py - r), r * 2, r * 2);
+      }
+      if (layers.stations) for (const [name, list] of Object.entries(data.known_places || {})) for (const pl of list) {
+        let px = sx(pl.x + .5), py = sz(pl.z + .5); const inside = px > 14 && px < W - 14 && py > 14 && py < H - 14;
+        if (!inside) { const ang = Math.atan2(py - H / 2, px - W / 2), rr = Math.min(W, H) / 2 - 22; px = W / 2 + Math.cos(ang) * rr; py = H / 2 + Math.sin(ang) * rr; ctx.globalAlpha = .8; labels.push([`${Math.round(pl.distance)}m`, px, py + 19, "mono"]); }
+        ctx.fillStyle = "rgba(12,18,14,.8)"; ctx.fillRect(Math.round(px - 10), Math.round(py - 10), 20, 20);
+        const im = img(name); if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(px - 8), Math.round(py - 8), 16, 16);
+        ctx.globalAlpha = 1;
+      }
+      for (const e of data.nearby_entities || []) {
+        if (!e.position) continue;
+        const px = sx(e.position.x), py = sz(e.position.z);
+        if (e.kind === "item") { if (layers.items && e.item) { const im = img(e.item); if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(px - 6), Math.round(py - 6), 12, 12); } continue; }
+        if (!layers.mobs) continue;
+        const col = COLORS[e.kind] || "#a0ada0", f = FACES[e.name], sk = f && skin(f[0]);
+        if (sk && sk.complete && sk.naturalWidth) {   // the mob's face, cut from its own skin
+          const r = 9;
+          ctx.fillStyle = "rgba(12,18,14,.9)"; ctx.beginPath(); ctx.roundRect(px - r - 2, py - r - 2, r * 2 + 4, r * 2 + 4, 4); ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
+          const fw = f[3] >= f[4] ? r * 2 : r * 2 * f[3] / f[4], fh = f[4] >= f[3] ? r * 2 : r * 2 * f[4] / f[3];
+          ctx.drawImage(sk, f[1], f[2], f[3], f[4], Math.round(px - fw / 2), Math.round(py - fh / 2), Math.round(fw), Math.round(fh));
+        } else {
+          if (e.kind === "hostile") { ctx.fillStyle = "rgba(217,107,99,.22)"; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(12,18,14,.95)"; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        if (e.kind === "hostile" || e.kind === "player") labels.push([pretty(e.name), px, py - 12, "name"]);
+      }
+    }
+    // target of a walk (or a preview from the chat), with a straight dashed line from the bot
+    for (const [t, live] of [[preview, false], [target, true]]) {
+      if (!t) continue;
+      const px = sx(t.x + .5), py = sz(t.z + .5);
+      if (bd) {   // straight line to the target (the pathfinder's route isn't reported); it marches while the walk is live
+        ctx.setLineDash([2, 7]); ctx.lineCap = "round"; ctx.lineWidth = 3;
+        ctx.lineDashOffset = live && !REDUCED ? -performance.now() / 45 : 0;
+        ctx.strokeStyle = live ? "rgba(85,184,165,.95)" : "rgba(232,240,231,.55)";
+        ctx.beginPath(); ctx.moveTo(sx(bd.x), sz(bd.z)); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      }
+      const pulse = live && !REDUCED ? (Math.sin(performance.now() / 420) + 1) / 2 : 0;
+      ctx.strokeStyle = live ? `rgba(213,166,83,${.3 + pulse * .4})` : "rgba(232,240,231,.4)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 13 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
+      const atHome = places?.home && Math.abs(places.home.x - t.x) <= 1 && Math.abs(places.home.z - t.z) <= 1;
+      marker(live ? "target" : "preview", px, py, atHome && layers.places ? "" : t.label, labels);
+    }
+    // selection
+    if (selected) {
+      const x = sx(selected.x), y = sz(selected.z), b = Math.max(s, 6), age = performance.now() - ripple;
+      if (age < 600 && !REDUCED) {
+        const k = age / 600, e = 1 - Math.pow(1 - k, 3);
+        ctx.strokeStyle = `rgba(232,240,231,${(.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x + b / 2, y + b / 2, 6 + e * 22, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.strokeStyle = "#e8f0e7"; ctx.lineWidth = 1.5; ctx.strokeRect(Math.round(x) + .5, Math.round(y) + .5, Math.round(b), Math.round(b));
+      ctx.strokeStyle = "rgba(12,18,14,.9)"; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x) - .5, Math.round(y) - .5, Math.round(b) + 2, Math.round(b) + 2);
+    }
+    // the bot, with its heading (worked out from movement)
+    if (bd) {
+      const px = sx(bd.x), py = sz(bd.z);
+      ctx.fillStyle = "rgba(67,168,121,.16)"; ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(121,201,111,.45)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.stroke();
+      // mineflayer's yaw: 0 = north (-Z), counter-clockwise; on the map that's the direction (-sin yaw, -cos yaw)
+      const dir = facingYaw != null ? Math.atan2(-Math.cos(facingYaw), -Math.sin(facingYaw)) : heading;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(dir == null ? -Math.PI / 2 : dir);
+      ctx.beginPath();
+      if (dir == null) { ctx.moveTo(10, 0); ctx.lineTo(0, -8); ctx.lineTo(-10, 0); ctx.lineTo(0, 8); }   // no movement yet: a diamond
+      else { ctx.moveTo(12, 0); ctx.lineTo(-8, -9); ctx.lineTo(-4, 0); ctx.lineTo(-8, 9); }
+      ctx.closePath();
+      ctx.fillStyle = "#79c96f"; ctx.fill(); ctx.strokeStyle = "#e8f0e7"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+      ctx.restore();
+    }
+    // vignette, then labels, coordinates and scale on top so they stay readable
+    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .78);
+    g.addColorStop(0, "rgba(12,18,14,0)"); g.addColorStop(1, "rgba(12,18,14,.5)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center";
+    for (let [t, lx, ly, kind] of labels) {
+      ctx.font = kind === "mono" ? "500 10px 'Plex Mono', monospace" : "500 11px 'Geist', sans-serif";
+      const tw = ctx.measureText(t).width;
+      lx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, lx)); ly = Math.max(16, ly);
+      ctx.fillStyle = "rgba(12,18,14,.85)"; ctx.fillRect(Math.round(lx - tw / 2 - 5), Math.round(ly - 11), Math.ceil(tw + 10), 15);
+      ctx.fillStyle = kind === "mono" ? "#a0ada0" : "#e8f0e7"; ctx.fillText(t, lx, ly);
+    }
+    if (layers.grid && s >= 1.4) {
+      ctx.font = "400 10px 'Plex Mono', monospace"; ctx.fillStyle = "rgba(232,240,231,.62)";
+      const every = s < 3 ? 4 : s < 6 ? 2 : 1;
+      for (const [axis, v, p] of lines) {
+        if ((v / 16) % every) continue;
+        if (axis === "x" && p > 200 && p < W - 200) { ctx.textAlign = "left"; ctx.fillText(`x ${v}`, p + 4, H - 64); }
+        if (axis === "z" && p > 70 && p < H - 90) { ctx.textAlign = "left"; ctx.fillText(`z ${v}`, 12, p - 4); }
+      }
+    }
+    const n = [4, 8, 16, 32, 64, 128].find((v) => v * s >= 60) || 128, bw = n * s;
+    ctx.fillStyle = "#e8f0e7"; ctx.fillRect(Math.round(W - 58 - bw), H - 22, Math.round(bw), 1.5);
+    ctx.fillRect(Math.round(W - 58 - bw), H - 26, 1.5, 5.5); ctx.fillRect(W - 59.5, H - 26, 1.5, 5.5);
+    ctx.font = "500 10.5px 'Plex Mono', monospace"; ctx.textAlign = "right"; ctx.fillText(`${n} blocks`, W - 58, H - 30);
+    placeCtx();
+
+  }
+  const ICON = { home: ["M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5", "M10 19v-5h4v5"], flag: ["M6 21V4M6 4h11l-2.5 4L17 12H6"] };
+  function glyph(px, py, paths, color) {
+    ctx.save(); ctx.translate(px - 6, py - 6); ctx.scale(.5, .5); ctx.strokeStyle = color; ctx.lineWidth = 3.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const d of paths) ctx.stroke(new Path2D(d));
+    ctx.restore();
+  }
+  // home: an amber tile; target: an amber pin; preview: a light pin; waypoint: a teal diamond
+  function marker(kind, px, py, label, labels) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    if (kind === "home") { ctx.fillStyle = "#d5a653"; ctx.beginPath(); ctx.roundRect(px - 11, py - 11, 22, 22, 5); ctx.fill(); }
+    else if (kind === "waypoint") { ctx.fillStyle = "#55b8a5"; ctx.beginPath(); ctx.moveTo(px, py - 10); ctx.lineTo(px + 10, py); ctx.lineTo(px, py + 10); ctx.lineTo(px - 10, py); ctx.closePath(); ctx.fill(); }
+    else { ctx.fillStyle = kind === "target" ? "#d5a653" : "#e8f0e7"; ctx.beginPath(); ctx.arc(px, py - 14, 9, Math.PI * .8, Math.PI * .2); ctx.lineTo(px, py - 1); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    ctx.strokeStyle = "rgba(12,18,14,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
+    if (kind === "home") glyph(px, py, ICON.home, "#0c120e");
+    else if (kind === "waypoint") { ctx.fillStyle = "#0c120e"; ctx.fillRect(px - 2, py - 2, 4, 4); }
+    else { ctx.fillStyle = "#0c120e"; ctx.beginPath(); ctx.arc(px, py - 14, 3.2, 0, Math.PI * 2); ctx.fill(); }
+    if (label) labels.push([label, px, kind === "home" || kind === "waypoint" ? py - 17 : py - 28, "name"]);
+  }
+
+  /* pointer: drag to pan, wheel to zoom, click to pick a block */
+  let down = null;
+  box.addEventListener("pointerdown", (e) => {
+    if (e.target !== canvas || e.button !== 0) return;
+    down = { x: e.clientX, y: e.clientY, cx: goal.x, cz: goal.z, moved: false };
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+  });
+  box.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (down) {
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.moved && Math.hypot(dx, dy) > 4) { down.moved = true; box.classList.add("dragging"); setFollow(false); }
+      if (down.moved) { goal.x = cam.x = down.cx - dx / cam.s; goal.z = cam.z = down.cz - dy / cam.s; draw(); terrainSoon(); }
+    }
+    if (e.target === canvas) { hover = { x: Math.floor(wx(px)), z: Math.floor(wz(py)) }; readout(); }
+  });
+  box.addEventListener("pointerup", (e) => {
+    if (!down) return;
+    const moved = down.moved; down = null; box.classList.remove("dragging");
+    if (moved || e.target !== canvas) return;
+    const r = canvas.getBoundingClientRect();
+    select(Math.floor(wx(e.clientX - r.left)), Math.floor(wz(e.clientY - r.top)));
+  });
+  canvas.addEventListener("pointerleave", () => { hover = null; readout(); });
+  box.addEventListener("wheel", (e) => {
+    if (e.target !== canvas) return;
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    zoomBy(Math.exp(-e.deltaY * .0016), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  $("zoomIn").onclick = () => zoomBy(1.5); $("zoomOut").onclick = () => zoomBy(1 / 1.5);
+  document.querySelectorAll("#zoomSeg button").forEach((b) => b.onclick = () => { setRange(+b.dataset.r); });
+  $("recenter").onclick = () => setFollow(true);
+  $("layersBtn").onclick = () => { const l = $("legend"); l.hidden = !l.hidden; $("layersBtn").setAttribute("aria-expanded", !l.hidden); };
+  document.querySelectorAll("#legend input[data-layer]").forEach((i) => i.onchange = () => { layers[i.dataset.layer] = i.checked; draw(); });
+  canvas.addEventListener("keydown", (e) => {
+    const step = 16 / cam.s * 4, k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (k) { e.preventDefault(); setFollow(false); goal.x += k[0]; goal.z += k[1]; animate(); terrainSoon(); }
+    if (e.key === "+" || e.key === "=") zoomBy(1.4); if (e.key === "-") zoomBy(1 / 1.4);
+    if (e.key === "Escape") select(null);
+  });
+  canvas.tabIndex = 0;
+
+  function readout() {
+    const r = $("readout");
+    if (state.world !== "on" || (!hover && !bot)) { r.hidden = true; return; }
+    r.hidden = false;
+    if (hover) {
+      const col = columnAt(hover.x, hover.z);
+      r.replaceChildren(h("span", { class: "ttl", text: "Pointer" }), h("div", {}, "X ", h("b", { text: hover.x }), "  Y ", h("b", { text: col ? col.y : "?" }), "  Z ", h("b", { text: hover.z })),
+        h("div", { class: "nm", text: col ? `${cap(col.name)}${col.depth ? `, ${col.depth} deep` : ""}` : "Not explored" }));
+    } else {
+      r.replaceChildren(h("span", { class: "ttl", text: "Bot" }), h("div", {}, "X ", h("b", { text: Math.round(bot.x) }), "  Y ", h("b", { text: Math.round(bot.y) }), "  Z ", h("b", { text: Math.round(bot.z) })),
+        h("div", { class: "nm", text: data?.biome ? cap(data.biome) : "" }));
+    }
+  }
+  function hint() { $("hint").hidden = state.world !== "on" || !bot || picked || !!selected || !!target; }
+
+  /* the selected block and its actions */
+  function select(x, z) {
+    if (x == null || state.world !== "on") { selected = null; $("ctx").hidden = true; draw(); return; }
+    const col = columnAt(x, z);
+    selected = { x, z, col }; ripple = performance.now(); picked = true; hint(); animate();
+    const ctxEl = $("ctx");
+    const stand = col ? col.y + 1 : null;
+    const dist = bot ? Math.round(Math.hypot(bot.x - x - .5, bot.z - z - .5)) : null;
+    const nav = h("button", { class: "btn primary", type: "button", disabled: !col || !botOk }, icon("flag"), state.busy ? "Queue a walk here" : "Navigate here");
+    nav.onclick = () => askWalk(x, stand, z);
+    const nameRow = h("div", { class: "ctx-name", hidden: true }, h("input", { placeholder: "Waypoint name", maxlength: 40, "aria-label": "Waypoint name" }), h("button", { class: "btn sm primary", type: "button" }, "Save"));
+    const save = h("button", { class: "btn ghost sm", type: "button", disabled: !col }, icon("pin"), "Save as waypoint");
+    save.onclick = () => { nameRow.hidden = false; nameRow.querySelector("input").focus(); };
+    const saveName = async () => {
+      const name = nameRow.querySelector("input").value.trim(); if (!name) return;
+      try { places = await api("/api/places", { op: "add", name, x, y: stand, z }); toast(`Saved “${name}”.`); select(null); } catch (err) { toast(err.message, "err"); }
+    };
+    nameRow.querySelector("button").onclick = saveName;
+    nameRow.querySelector("input").onkeydown = (e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") select(null); };
+    const home = h("button", { class: "btn ghost sm", type: "button", disabled: !col }, icon("home"), "Set as home");
+    home.onclick = async () => { try { places = await api("/api/places", { op: "home", x, y: stand, z }); toast("Home set. Say “return to base” to walk back."); select(null); } catch (err) { toast(err.message, "err"); } };
+    const wp = (places.waypoints || []).find((w) => w.x === x && w.z === z);
+    const del = wp ? h("button", { class: "btn ghost sm danger", type: "button" }, icon("x"), `Delete “${wp.name}”`) : null;
+    if (del) del.onclick = async () => { try { places = await api("/api/places", { op: "remove", name: wp.name }); select(null); } catch (err) { toast(err.message, "err"); } };
+    ctxEl.replaceChildren(...[
+      h("div", { class: "ctx-head" }, h("span", { class: "art" }, col ? sprite(col.name) : icon("dot")),
+        h("div", {}, h("b", { text: col ? cap(col.name) : "Not explored" }), h("small", { text: `${x} ${col ? stand : "?"} ${z}${dist != null ? ` · ${dist} m` : ""}` })),
+        h("button", { class: "btn ghost sm icon", type: "button", "aria-label": "Close", onclick: () => select(null) }, icon("x"))),
+      h("div", { class: "ctx-acts" }, nav, save, nameRow, home, del),
+      !col ? h("div", { class: "ctx-note", text: "The server hasn't saved this part of the world, so its height isn't known. Pick a spot on the terrain." })
+        : !botOk ? h("div", { class: "ctx-note", text: "Waiting for the bot to connect." }) : null].filter(Boolean));
+    ctxEl.hidden = false;
+    ctxEl.style.animation = "none"; void ctxEl.offsetWidth; ctxEl.style.animation = "";
+    draw();
+  }
+  function placeCtx() {
+    const el = $("ctx"); if (el.hidden || !selected) return;
+    const px = sx(selected.x + .5), py = sz(selected.z + .5), w = el.offsetWidth || 252, hh = el.offsetHeight || 200;
+    let left = px + 16, top = py - 20;
+    if (left + w > W - 12) left = px - w - 16;
+    left = Math.max(12, Math.min(W - w - 12, left)); top = Math.max(56, Math.min(H - hh - 56, top));
+    el.style.left = `${left}px`; el.style.top = `${top}px`;
+    el.style.setProperty("--ox", `${px < left ? 0 : w}px`); el.style.setProperty("--oy", `${Math.max(0, Math.min(hh, py - top))}px`);
+  }
+  async function askWalk(x, y, z) {
+    select(null);
+    const label = `${x} ${y} ${z}`;
+    activateTab("chat");
+    const host = botMsg(null, h("p", {}, "Walking to the spot you picked on the map."));
+    try { await startTask(host, { kind: "navigate", x, y, z, label }, null, `Navigate to ${label} (picked on the map)`); }
+    catch (err) { host.querySelector(".reply").append(h("p", { class: "muted", text: `Couldn't start it: ${err.message}` })); toast(err.message, "err"); }
+  }
+
+  return {
+    update, draw, terrainSoon,
+    reset() { facingYaw = null; data = null; bot = null; bd = null; heading = null; trail.length = 0; target = null; preview = null; selected = null; chunks.clear(); $("ctx").hidden = true; readout(); hint(); draw(); },
+    setTarget(t) { target = t; hint(); animate(); },
+    center() { return { x: cam.x, z: cam.z }; },
+    revealBox(b) { revealArea = b; draw(); },
+    facing(yaw) { if (yaw !== facingYaw) { facingYaw = yaw; draw(); } },
+    preview(t) { preview = t; if (t) this.focus(t.x, t.z, true); else draw(); },
+    focus(x, z, soft) {
+      if (!soft || !bot || Math.abs(sx(x) - W / 2) > W / 2 - 40 || Math.abs(sz(z) - H / 2) > H / 2 - 40) { setFollow(false); goal.x = x + .5; goal.z = z + .5; animate(); }
+      else draw();
+    },
+  };
+})();
+
+/* ================================================================ layout */
+function activateTab(name) {
+  if (!narrow()) return;
+  document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+  document.querySelectorAll(".app > .pane").forEach((p) => p.classList.toggle("on", p.dataset.pane === name));
+  if (name === "world") requestAnimationFrame(() => map.draw());
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => activateTab(b.dataset.tab));
+/* revealing terrain: the server generates chunks ahead of the bot (ui/server.py reveal) */
+let revealLast = 0;
+function revealEvent(row) {
+  let e; try { e = JSON.parse(row.text); } catch { return; }
+  const bar = $("revealBar");
+  if (e.op === "start") map.revealBox(e.box);
+  if (["start", "progress"].includes(e.op)) {
+    const pct = e.total ? Math.round(e.done / e.total * 100) : 0;
+    if (bar.hidden) {
+      bar.replaceChildren(h("span", { class: "spinner" }), h("div", { class: "txt" }, h("span", {}, h("b", { text: "Revealing terrain" }), h("span", { class: "mono" })), h("div", { class: "track" }, h("i"))),
+        h("button", { class: "btn sm ghost", type: "button", onclick: () => api("/api/reveal/cancel", {}).catch((err) => toast(err.message, "err")) }, "Cancel"));
+      bar.hidden = false;
+    }
+    bar.querySelector(".mono").textContent = `${e.done} / ${e.total} chunks`;
+    bar.querySelector(".track i").style.width = `${pct}%`;
+    if (Date.now() - revealLast > 2500) { revealLast = Date.now(); map.terrainSoon(0); }
+  } else {
+    bar.hidden = true; map.revealBox(null); map.terrainSoon(0);
+    if (e.op === "done") toast(`Terrain revealed: ${e.total} chunks.`);
+    else toast(e.op === "cancelled" ? "Revealing stopped." : `Couldn't reveal the terrain: ${e.why}`, e.op === "failed" ? "err" : "ok");
+  }
+}
+$("revealBtn").onclick = async () => {
+  const c = map.center();
+  try { await api("/api/reveal", { x: c.x, z: c.z, radius: +$("revealSize").value }); $("legend").hidden = true; $("layersBtn").setAttribute("aria-expanded", "false"); }
+  catch (err) { toast(err.message, "err"); }
+};
+$("findBtn").onclick = async () => {
+  const b = $("findBtn"), kind = $("findKind").value;
+  b.disabled = true; b.textContent = "Finding…";
+  try { const f = await api("/api/locate", { kind }); await loadPlaces(); map.focus(f.x, f.z); toast(`Nearest ${f.label}: ${f.x}, ${f.z} (${f.distance} blocks).`); }
+  catch (err) { toast(err.message, "err"); }
+  b.disabled = false; b.textContent = "Find";
+};
+/* "Watch in Minecraft": the address to join from this computer (the play server listens on 127.0.0.1 only) */
+function renderWatch() {
+  const addr = state.join || `localhost:${state.mc_port}`, name = bstat?.username || "CraftMindBot";
+  const copy = h("button", { class: "btn sm primary", type: "button" }, "Copy");
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(addr); copy.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(copy.previousSibling); copy.textContent = "Press Ctrl+C"; }
+    setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+  };
+  $("watchPop").replaceChildren(
+    h("h3", {}, h("img", { class: "px", src: "/tex/item/spyglass.png", alt: "" }), "Watch the bot in Minecraft"),
+    h("div", { class: "addr" }, h("b", { text: addr }), copy),
+    h("ol", {},
+      h("li", {}, "Open Minecraft ", h("b", { text: `Java Edition ${state.version ?? ""}` }), "."),
+      h("li", {}, "Go to ", h("b", { text: "Multiplayer" }), ", then ", h("b", { text: "Direct Connection" }), " (or Add Server)."),
+      h("li", {}, "Enter the address above and press ", h("b", { text: "Join Server" }), ".")),
+    h("div", { class: "facts" }, "Bot's name", h("b", { text: name }), "Seed", h("b", { text: state.seed ?? "–" }), "Version", h("b", { text: state.version ?? "–" })),
+    h("p", { text: state.world === "starting" ? "The world is still starting: you can join once it's live." :
+      "Only from this computer: the server listens on this PC alone (not your network). It's in offline mode, so any launcher and name works. Look for the bot's name tag, or use the map's coordinates (F3 shows yours)." }));
+}
+$("watchBtn").onclick = () => {
+  const pop = $("watchPop"), open = pop.hidden;
+  if (open) renderWatch();
+  pop.hidden = !open; $("watchBtn").setAttribute("aria-expanded", open);
+};
+document.addEventListener("pointerdown", (e) => { if (!$("watch").contains(e.target)) { $("watchPop").hidden = true; $("watchBtn").setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("watchPop").hidden) { $("watchPop").hidden = true; $("watchBtn").setAttribute("aria-expanded", "false"); $("watchBtn").focus(); } });
+$("botToggle").onclick = () => { const open = $("hud").classList.toggle("open"); $("botToggle").setAttribute("aria-expanded", open); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("hud").classList.contains("open")) { $("hud").classList.remove("open"); $("botToggle").setAttribute("aria-expanded", "false"); } });
+
+/* ================================================================ start */
+async function refresh() { try { render(await api("/api/state")); } catch {} }
+async function poll() {
+  if (state.world !== "on") { if (obs) { resetVitals(); } return; }
+  try { renderObs(await api("/api/observe")); } catch { botOk = false; renderConn(); }
+  try { renderStatus(await api("/api/status")); } catch { renderStatus(null); }
+}
+// The bridge's /status: facing, armour, air, XP and the day. An older bot has none; then those rows stay hidden.
+let bstat = null;
+function renderStatus(st) {
+  if (st && !("armor" in st && "yaw" in st)) st = null;   // only a real /status reply counts
+  bstat = st;
+  $("statusNote").hidden = !!st || !obs;
+  $("armorRow").hidden = $("xpRow").hidden = !st;
+  $("airRow").hidden = !st || st.oxygen == null || st.oxygen >= 20;
+  map.facing(st && typeof st.yaw === "number" ? st.yaw : null);
+  if (!st) return;
+  const a = st.armor?.points ?? 0, box = $("armors");
+  if (!box.children.length) emptyIcons(box, "armor_empty");
+  [...box.children].forEach((img, i) => { const v = a - i * 2; img.src = `/tex/hud/${v >= 2 ? "armor_full" : v === 1 ? "armor_half" : "armor_empty"}.png`; });
+  vitalVal("armorVal", a);
+  if (st.oxygen != null && st.oxygen < 20) {
+    const air = $("airs"), full = Math.ceil(st.oxygen / 2);
+    air.replaceChildren(...Array.from({ length: 10 }, (_, i) => h("img", { class: "px", alt: "", src: `/tex/hud/${i < full - 1 || (i === full - 1 && st.oxygen % 2 === 0) ? "air" : "air_bursting"}.png`, style: i < full ? "" : "opacity:0" })));
+    vitalVal("airVal", st.oxygen);
+  }
+  $("xpVal").textContent = `Level ${st.xp?.level ?? 0}`;
+  $("xpBar").firstElementChild.style.width = `${Math.round((st.xp?.progress ?? 0) * 100)}%`;
+  $("xpBar").firstElementChild.style.setProperty("--full", `${100 / Math.max(.01, st.xp?.progress ?? 0)}%`);
+  if (typeof st.day === "number") $("time").replaceChildren(`Day ${st.day} · ${timeText(st.time_of_day ?? 0)}`, h("small", { text: (st.time_of_day ?? 0) % 24000 >= 13000 && (st.time_of_day ?? 0) % 24000 < 23000 ? "night" : "day" }));
+}
+const es = new EventSource("/api/events");
+es.onopen = () => $("banner").classList.remove("show");
+es.onerror = () => $("banner").classList.add("show");
+es.onmessage = (e) => { const row = JSON.parse(e.data); handle(row); if (row.kind !== "agent") refresh(); };
+(async () => {
+  await refresh();
+  if (!inner.children.length) emptyState();
+  resetVitals(); renderActivity(); renderTasks();
+  setInterval(refresh, 5000); setInterval(poll, 3000); poll();
+  if (!narrow()) ta.focus();
+})();
+</script>
+</body>
+</html>

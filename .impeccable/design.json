@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T09:47:35Z",
+  "title": "Design System: CraftMind",
+  "extensions": {
+    "colorMeta": {
+      "charcoal-ground": {
+        "role": "neutral",
+        "displayName": "Charcoal Ground",
+        "canonical": "oklch(17.0% 0.004 165)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#404341",
+          "#5f6261",
+          "#808382",
+          "#a3a6a4",
+          "#c7cac8",
+          "#ecefee"
+        ]
+      },
+      "map-ground": {
+        "role": "neutral",
+        "displayName": "Map Ground",
+        "canonical": "oklch(15.6% 0.004 164)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#404341",
+          "#5f6261",
+          "#808382",
+          "#a3a6a4",
+          "#c7cac8",
+          "#ecefee"
+        ]
+      },
+      "graphite-surface": {
+        "role": "neutral",
+        "displayName": "Graphite Surface",
+        "canonical": "oklch(20.1% 0.006 157)",
+        "tonalRamp": [
+          "#090c0a",
+          "#232624",
+          "#3f4341",
+          "#5f6260",
+          "#7f8381",
+          "#a2a6a3",
+          "#c6cac7",
+          "#ebf0ed"
+        ]
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Graphite Raised",
+        "canonical": "oklch(23.4% 0.008 153)",
+        "tonalRamp": [
+          "#090c0a",
+          "#222623",
+          "#3f4340",
+          "#5e635f",
+          "#7f8480",
+          "#a1a7a3",
+          "#c5cbc7",
+          "#eaf0ec"
+        ]
+      },
+      "graphite-raised-2": {
+        "role": "neutral",
+        "displayName": "Graphite Raised 2",
+        "canonical": "oklch(26.6% 0.010 151)",
+        "tonalRamp": [
+          "#080c09",
+          "#222723",
+          "#3e443f",
+          "#5d635e",
+          "#7e847f",
+          "#a1a7a2",
+          "#c5cbc6",
+          "#eaf1eb"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(27.9% 0.010 151)",
+        "tonalRamp": [
+          "#080c09",
+          "#222723",
+          "#3e443f",
+          "#5d635e",
+          "#7e847f",
+          "#a1a7a2",
+          "#c5cbc6",
+          "#eaf0eb"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(33.3% 0.012 150)",
+        "tonalRamp": [
+          "#080d09",
+          "#212722",
+          "#3e443f",
+          "#5d635e",
+          "#7d847f",
+          "#a0a7a1",
+          "#c4cbc5",
+          "#e9f1ea"
+        ]
+      },
+      "hairline-hover": {
+        "role": "neutral",
+        "displayName": "Hairline Hover",
+        "canonical": "oklch(38.5% 0.015 153)",
+        "tonalRamp": [
+          "#070d08",
+          "#202722",
+          "#3c443e",
+          "#5b645d",
+          "#7c857e",
+          "#9fa8a1",
+          "#c2ccc5",
+          "#e8f1ea"
+        ]
+      },
+      "warm-white": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "oklch(93.4% 0.010 87)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#272520",
+          "#44423c",
+          "#64615b",
+          "#85827c",
+          "#a8a59e",
+          "#ccc9c2",
+          "#f1eee7"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "oklch(73.3% 0.012 124)",
+        "tonalRamp": [
+          "#0a0c07",
+          "#242620",
+          "#41433c",
+          "#60625b",
+          "#81847c",
+          "#a3a69e",
+          "#c7cac2",
+          "#edf0e7"
+        ]
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Text Tertiary",
+        "canonical": "oklch(62.7% 0.013 133)",
+        "tonalRamp": [
+          "#090c07",
+          "#222720",
+          "#3f443d",
+          "#5e635b",
+          "#7f847c",
+          "#a2a79f",
+          "#c6cbc2",
+          "#ebf1e8"
+        ]
+      },
+      "moss": {
+        "role": "primary",
+        "displayName": "Moss",
+        "canonical": "oklch(73.5% 0.140 145)",
+        "tonalRamp": [
+          "#001001",
+          "#012f07",
+          "#025112",
+          "#1b7527",
+          "#43984a",
+          "#68bc6c",
+          "#8ce18f",
+          "#caffcb"
+        ]
+      },
+      "moss-hi": {
+        "role": "primary",
+        "displayName": "Moss High",
+        "canonical": "oklch(79.3% 0.132 145)",
+        "tonalRamp": [
+          "#001001",
+          "#002f07",
+          "#005112",
+          "#22742c",
+          "#48974e",
+          "#6bbb70",
+          "#90e093",
+          "#caffcb"
+        ]
+      },
+      "moss-ink": {
+        "role": "primary",
+        "displayName": "Moss Ink",
+        "canonical": "oklch(18.8% 0.030 146)",
+        "tonalRamp": [
+          "#040e04",
+          "#1b291c",
+          "#384738",
+          "#576657",
+          "#778878",
+          "#99aa9a",
+          "#bdcfbe",
+          "#e2f4e3"
+        ]
+      },
+      "sand": {
+        "role": "secondary",
+        "displayName": "Sand Gold",
+        "canonical": "oklch(78.7% 0.102 84)",
+        "tonalRamp": [
+          "#110a00",
+          "#322200",
+          "#553e02",
+          "#7c5b03",
+          "#a07c31",
+          "#c49f55",
+          "#e9c479",
+          "#ffecc9"
+        ]
+      },
+      "ember-red": {
+        "role": "tertiary",
+        "displayName": "Ember Red",
+        "canonical": "oklch(66.2% 0.155 26)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4d0004",
+          "#80010c",
+          "#a8312e",
+          "#cf564e",
+          "#f77a70",
+          "#feb3ab",
+          "#fee9e6"
+        ]
+      },
+      "ember-red-text": {
+        "role": "tertiary",
+        "displayName": "Ember Red Text",
+        "canonical": "oklch(79.1% 0.091 25)",
+        "tonalRamp": [
+          "#1f0001",
+          "#480a0c",
+          "#6a2b28",
+          "#8e4b46",
+          "#b36c66",
+          "#d98e88",
+          "#feb3ac",
+          "#fee9e7"
+        ]
+      },
+      "sky-blue": {
+        "role": "tertiary",
+        "displayName": "Sky Blue",
+        "canonical": "oklch(75.7% 0.088 249)",
+        "tonalRamp": [
+          "#000c1c",
+          "#012646",
+          "#14446e",
+          "#366591",
+          "#5786b5",
+          "#79aada",
+          "#9fcefe",
+          "#e3f0fe"
+        ]
+      },
+      "moss-wash": {
+        "role": "primary",
+        "displayName": "Moss Wash",
+        "canonical": "oklch(73.5% 0.140 145) at 12% alpha",
+        "tonalRamp": [
+          "#001001",
+          "#012f07",
+          "#025112",
+          "#1b7527",
+          "#43984a",
+          "#68bc6c",
+          "#8ce18f",
+          "#caffcb"
+        ]
+      },
+      "sand-wash": {
+        "role": "secondary",
+        "displayName": "Sand Wash",
+        "canonical": "oklch(78.7% 0.102 84) at 12% alpha",
+        "tonalRamp": [
+          "#110a00",
+          "#322200",
+          "#553e02",
+          "#7c5b03",
+          "#a07c31",
+          "#c49f55",
+          "#e9c479",
+          "#ffecc9"
+        ]
+      },
+      "red-wash": {
+        "role": "tertiary",
+        "displayName": "Red Wash",
+        "canonical": "oklch(66.2% 0.155 26) at 12% alpha",
+        "tonalRamp": [
+          "#1f0001",
+          "#4d0004",
+          "#80010c",
+          "#a8312e",
+          "#cf564e",
+          "#f77a70",
+          "#feb3ab",
+          "#fee9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Empty-conversation greeting only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Map overlay titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Run card task name; brand wordmark at 15px."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Panel heads and HUD section heads, sentence case."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page default."
+      },
+      "body-conversation": {
+        "displayName": "Conversation",
+        "purpose": "Agent replies; bubbles at 15px, composer at 15.5px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, asides, meta lines, legend. Never uppercase."
+      },
+      "mono-data": {
+        "displayName": "Mono Data",
+        "purpose": "Values from the backend: HP, XYZ, seed, item fields, durations, timestamps."
+      },
+      "mono-log": {
+        "displayName": "Mono Log",
+        "purpose": "Raw agent output in Technical details."
+      }
+    },
+    "shadows": [
+      {
+        "name": "composer-lift",
+        "value": "0 10px 30px -12px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.03) inset",
+        "purpose": "The composer only."
+      },
+      {
+        "name": "composer-focus",
+        "value": "0 10px 30px -12px rgba(0,0,0,.7), 0 0 0 3px rgba(108,192,112,.12)",
+        "purpose": "Composer focus-within, with a 55% moss border."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 6px 16px -6px rgba(0,0,0,.8)",
+        "purpose": "Inventory slot tooltips."
+      },
+      {
+        "name": "status-halo",
+        "value": "0 0 0 3px rgba(108,192,112,.18)",
+        "purpose": "Moss dot in the online/running status pill."
+      },
+      {
+        "name": "held-slot-ring",
+        "value": "inset 0 0 0 1px rgba(108,192,112,.35)",
+        "purpose": "Held inventory slot, with a 70% moss border."
+      },
+      {
+        "name": "slot-count",
+        "value": "text-shadow: 1px 1px 0 #2a2a2a",
+        "purpose": "Inventory stack counts only, as Minecraft draws them."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Default ease-out for all state transitions and entrances."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(.65, 0, .35, 1)",
+        "purpose": "Looping indicators: typing dots, start progress bar, low-vital shake."
+      },
+      {
+        "name": "press",
+        "value": "transform .12s, scale(.97) (send .94)",
+        "purpose": "Button press feedback."
+      },
+      {
+        "name": "state",
+        "value": ".18s",
+        "purpose": "Hover color and border changes."
+      },
+      {
+        "name": "enter",
+        "value": ".28s-.32s translateY(6px) to 0 with fade",
+        "purpose": "New messages, cards, steps and events."
+      },
+      {
+        "name": "vital-pop",
+        "value": ".4s scale 1 to 1.25 to 1",
+        "purpose": "A heart or hunger sprite whose value changed."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all durations .01ms; spinners static",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "three-pane",
+        "value": "1280px"
+      },
+      {
+        "name": "two-column",
+        "value": "900px-1279px"
+      },
+      {
+        "name": "tabs",
+        "value": "max-width 899px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Moss-filled action: Start world, Go. One per region.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 5l12 7-12 7z\"/></svg><span>Start world</span></button>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--raised);color:var(--text);font:500 13px var(--sans);cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .12s var(--ease);}.ds-btn:hover{background:var(--raised-2);border-color:#3e4640;}.ds-btn:active{transform:scale(.97);}.ds-btn:focus-visible{outline:2px solid var(--moss);outline-offset:2px;}.ds-btn-primary{background:var(--moss);border-color:var(--moss);color:var(--moss-ink);font-weight:600;}.ds-btn-primary:hover{background:var(--moss-hi);border-color:var(--moss-hi);}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Graphite button for secondary actions.",
+      "html": "<button class=\"ds-btn\">Retry</button>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--raised);color:var(--text);font:500 13px var(--sans);cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .12s var(--ease);}.ds-btn:hover{background:var(--raised-2);border-color:#3e4640;}.ds-btn:active{transform:scale(.97);}.ds-btn:focus-visible{outline:2px solid var(--moss);outline-offset:2px;}"
+    },
+    {
+      "name": "Ghost and Danger Buttons",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ghost for Cancel; danger for Stop world.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-btn ds-btn-ghost\">Cancel</button><button class=\"ds-btn ds-btn-danger\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/></svg><span>Stop world</span></button></div>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--raised);color:var(--text);font:500 13px var(--sans);cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .12s var(--ease);}.ds-btn:hover{background:var(--raised-2);border-color:#3e4640;}.ds-btn:active{transform:scale(.97);}.ds-btn:focus-visible{outline:2px solid var(--moss);outline-offset:2px;}.ds-btn-ghost{background:transparent;border-color:transparent;color:var(--text-2);}.ds-btn-ghost:hover{background:var(--raised);color:var(--text);}.ds-btn-danger{color:var(--red);}.ds-btn-danger:hover{background:var(--red-wash);border-color:rgba(226,103,94,.35);}"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "The command field: lifted surface, moss caret and focus ring, moss send button.",
+      "html": "<div class=\"ds-composer\"><form class=\"ds-composer-row\"><textarea class=\"ds-composer-text\" rows=\"1\" placeholder=\"Tell CraftMind what to do…\"></textarea><button type=\"button\" class=\"ds-send\" aria-label=\"Send\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button></form></div>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-composer{width:420px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);box-shadow:0 10px 30px -12px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.03) inset;transition:border-color .2s var(--ease),box-shadow .25s var(--ease);}.ds-composer:focus-within{border-color:rgba(108,192,112,.55);box-shadow:0 10px 30px -12px rgba(0,0,0,.7),0 0 0 3px rgba(108,192,112,.12);}.ds-composer-row{display:flex;align-items:flex-end;gap:8px;padding:10px 10px 10px 16px;margin:0;}.ds-composer-text{flex:1;resize:none;border:0;background:transparent;outline:none;font:400 15.5px/1.5 var(--sans);padding:6px 0;color:var(--text);caret-color:var(--moss);}.ds-composer-text::placeholder{color:var(--text-3);}.ds-send{width:36px;height:36px;border-radius:9px;border:0;display:grid;place-items:center;background:var(--moss);color:var(--moss-ink);cursor:pointer;transition:background .18s,transform .12s var(--ease);}.ds-send:hover{background:var(--moss-hi);}.ds-send:active{transform:scale(.94);}.ds-send:focus-visible{outline:2px solid var(--moss);outline-offset:2px;}"
+    },
+    {
+      "name": "Confirm Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Recessed mono input inside the confirm card.",
+      "html": "<label class=\"ds-field\">Count<input class=\"ds-input\" value=\"1\"></label>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-field{display:inline-flex;flex-direction:column;gap:4px;font:400 11.5px var(--sans);color:var(--text-3);}.ds-input{height:30px;width:64px;padding:0 9px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--bg);font:400 13px var(--mono);color:var(--text);transition:border-color .18s;}.ds-input:hover{border-color:#3e4640;}.ds-input:focus{outline:none;border-color:var(--moss);}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "status-pill",
+      "description": "Brand mark, wordmark and live status pill on a hairline-bottomed bar.",
+      "html": "<nav class=\"ds-nav\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M12 2.5l8.5 4.9-8.5 4.9-8.5-4.9z\" fill=\"#6cc070\"/><path d=\"M3.5 7.4l8.5 4.9v9.2l-8.5-4.9z\" fill=\"#3e6b40\"/><path d=\"M20.5 7.4L12 12.3v9.2l8.5-4.9z\" fill=\"#8a6a3a\"/></svg><b class=\"ds-brand\">CraftMind</b><span class=\"ds-status\"><span class=\"ds-dot\"></span>Running · 1 iron pickaxe</span></nav>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-nav{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 18px;background:var(--bg);border-bottom:1px solid var(--line);font-family:var(--sans);}.ds-brand{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text);}.ds-status{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px 0 9px;margin-left:6px;border-radius:999px;border:1px solid rgba(108,192,112,.3);background:linear-gradient(var(--moss-wash),var(--moss-wash)),var(--surface);font-size:12.5px;color:var(--text);}.ds-dot{width:7px;height:7px;border-radius:50%;background:var(--moss);box-shadow:0 0 0 3px rgba(108,192,112,.18);}"
+    },
+    {
+      "name": "State Pills",
+      "kind": "chip",
+      "refersTo": "state-pill-running",
+      "description": "Task state as a 12% wash with accent text and mono duration.",
+      "html": "<div style=\"display:flex;gap:8px\"><span class=\"ds-state ds-run\">Running <span class=\"ds-mono\">2m 47s</span></span><span class=\"ds-state ds-stop\">Stopped</span><span class=\"ds-state ds-fail\">Failed</span></div>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-state{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font:500 12px var(--sans);}.ds-mono{font:400 11.5px var(--mono);opacity:.85;}.ds-run{background:var(--moss-wash);color:var(--moss-hi);}.ds-stop{background:var(--sand-wash);color:var(--sand);}.ds-fail{background:var(--red-wash);color:#f0a49d;}"
+    },
+    {
+      "name": "Run Card Checklist",
+      "kind": "card",
+      "refersTo": "run-card",
+      "description": "Plan steps with status icon, item sprite slot, label and state treatment.",
+      "html": "<div class=\"ds-run-card\"><div class=\"ds-step ds-done\"><span class=\"ds-ico\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span><span class=\"ds-sprite\"></span><span>craft 4 stick</span></div><div class=\"ds-step ds-live\"><span class=\"ds-ico\"><span class=\"ds-spin\"></span></span><span class=\"ds-sprite\"></span><span>mine 3 iron_ore</span></div><div class=\"ds-step ds-pend\"><span class=\"ds-ico\"><span class=\"ds-ring\"></span></span><span class=\"ds-sprite\"></span><span>craft 1 iron_pickaxe</span></div></div>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-run-card{width:380px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:8px 0;font-family:var(--sans);}.ds-step{display:grid;grid-template-columns:22px 20px 1fr;gap:10px;align-items:center;padding:6px 14px;font-size:13.5px;color:var(--text-2);}.ds-ico{width:18px;height:18px;display:grid;place-items:center;color:var(--moss);}.ds-sprite{width:16px;height:16px;border-radius:3px;background:var(--line-strong);}.ds-live{color:var(--text);background:linear-gradient(90deg,var(--moss-wash),transparent 70%);}.ds-pend{color:var(--text-3);}.ds-spin{width:13px;height:13px;border-radius:50%;border:1.6px solid rgba(108,192,112,.25);border-top-color:var(--moss);animation:ds-spin .8s linear infinite;}.ds-ring{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line-strong);}@keyframes ds-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ds-spin{animation:none}}"
+    },
+    {
+      "name": "Inventory Slots",
+      "kind": "custom",
+      "refersTo": "inventory-slot",
+      "description": "9-column hotbar-like grid; held slot in moss; Minecraft-style count.",
+      "html": "<div class=\"ds-inv\"><div class=\"ds-slot ds-held\" tabindex=\"0\"><span class=\"ds-n\">1</span></div><div class=\"ds-slot\" tabindex=\"0\"><span class=\"ds-n\">23</span></div><div class=\"ds-slot\" tabindex=\"0\"><span class=\"ds-n\">12</span></div><div class=\"ds-slot\"></div><div class=\"ds-slot\"></div><div class=\"ds-slot\"></div><div class=\"ds-slot\"></div><div class=\"ds-slot\"></div><div class=\"ds-slot\"></div></div>",
+      "css": ":host{--bg:#0e100f;--surface:#141715;--raised:#1b1f1c;--raised-2:#222723;--line:#252a26;--line-strong:#323833;--text:#ece9e2;--text-2:#a7aaa2;--text-3:#858a82;--moss:#6cc070;--moss-hi:#82d286;--moss-ink:#0a170b;--moss-wash:rgba(108,192,112,.12);--sand:#d9b46a;--sand-wash:rgba(217,180,106,.12);--red:#e2675e;--red-wash:rgba(226,103,94,.12);--sans:\"Geist\",ui-sans-serif,system-ui,sans-serif;--mono:\"Plex Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1);--r:8px;--r-sm:6px;} .ds-inv{width:288px;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;}.ds-slot{position:relative;aspect-ratio:1;border-radius:4px;background:var(--surface);border:1px solid var(--line);transition:background .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease);}.ds-slot[tabindex]:hover,.ds-slot[tabindex]:focus-visible{background:var(--raised-2);border-color:var(--line-strong);transform:translateY(-1px);outline:none;}.ds-held{border-color:rgba(108,192,112,.7);box-shadow:inset 0 0 0 1px rgba(108,192,112,.35);}.ds-n{position:absolute;right:2px;bottom:0;font:500 11px/1.2 var(--mono);color:#fff;text-shadow:1px 1px 0 #2a2a2a;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Game's Own Ledger",
+    "overview": "CraftMind is a dark operations surface that reads like a conversation sitting beside the game it controls. The ground is a near-black charcoal tinted toward moss; graphite surfaces sit one or two steps above it and are separated by 1px hairlines rather than boxed cards. The only illustration is Minecraft's own 16px textures, drawn pixel-crisp: item sprites on every plan step, chip, history row and inventory slot; real heart and hunger sprites in the vitals; the clock item showing the actual time of day. Everything else is quiet, so the sprites and the two accents carry the meaning.\n\nDensity is that of a tool glanced at during long sessions: 12–15px type, 32px controls, 14–16px insets, and one live area (the top-down map) that is drawn on canvas with block and chunk lines, the bot's sand-colored trail, entity dots and placed-block sprites. Motion is short and functional (an ease-out curve, 120–320ms), always tied to a real state change, and fully suppressed under reduced motion.\n\nThe system refuses the generic AI-dashboard grid of equal cards and the raw log panel: logs exist, but folded behind a \"Technical details\" disclosure in mono, below the human-readable checklist.",
+    "keyCharacteristics": [
+      "Moss-tinted charcoal ground; graphite tonal steps; 1px hairlines as the main separator.",
+      "Two accents with fixed jobs: moss for live state and primary action, sand for secondary state, warnings and the trail.",
+      "Minecraft textures, `image-rendering: pixelated`, are the only imagery.",
+      "Geist for interface text; IBM Plex Mono only for numbers, coordinates, timestamps and raw logs.",
+      "State is shown with 12% color washes on pills and rows, not with solid fills."
+    ],
+    "rules": [
+      {
+        "name": "The Moss Means Live Rule",
+        "body": "Moss marks exactly three things: the primary action, live/successful state, and the bot itself. A region carries at most one moss-filled control.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sand Trail Rule",
+        "body": "Sand is the second voice: anything in-between (connecting, stopped, replanning, starting) and the path the bot has walked. It is never a primary action fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wash Not Fill Rule",
+        "body": "State pills, running rows and the running status use a 12% wash of the accent with the accent (or its lighter tint) as text. Solid accent fills are reserved for buttons that act.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "Plex Mono appears only on values the backend produced: numbers, coordinates, item ids, timestamps, keyboard keys and logs. Headings, labels and sentences are always Geist.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Regions are separated by a 1px line in Hairline, not by cards, gaps or shadows. Only the composer and transient tooltips cast a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Native Pixel Rule",
+        "body": "Game objects are shown with the game's own texture, never an icon, emoji or illustration, and always pixelated. Interface actions (send, stop, play, pin, chevrons) use line icons; game things (items, hearts, hunger, clock, map) use sprites.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** separate regions with a 1px Hairline (`hairline`) and step the graphite ramp for depth; keep cards to the conversation (confirm, run).",
+      "**Do** show every game object with its own Minecraft texture, pixelated, at 16px in lists and chips, 18px in vitals, 24–40px in art wells.",
+      "**Do** use moss only for the primary action, live/done state and the bot; use sand for in-between states, warnings and the trail.",
+      "**Do** show state as a 12% wash with accent text (`moss-wash` + `moss-hi`, `sand-wash` + `sand`, `red-wash` + `ember-red-text`).",
+      "**Do** set numbers, coordinates, item ids, timestamps and logs in Plex Mono with tabular figures, and everything else in Geist.",
+      "**Do** keep motion on the ease-out curve (`cubic-bezier(.16, 1, .3, 1)`) between 120ms and 320ms, tie it to a real state change, and honor reduced motion.",
+      "**Do** put text on moss fills in Moss Ink (`moss-ink`)."
+    ],
+    "donts": [
+      "**Don't** build the generic AI-dashboard grid of equal cards, or lead with a raw log panel; logs stay folded in \"Technical details\".",
+      "**Don't** draw game things as line icons, emoji or illustrations; line icons are for interface actions only.",
+      "**Don't** smooth textures: never render a sprite without `image-rendering: pixelated`.",
+      "**Don't** use sand or red as a primary action fill, or put more than one moss-filled button in a region.",
+      "**Don't** add shadows to panes, sections or cards; only the composer and tooltips lift.",
+      "**Don't** set labels or section heads in uppercase or wide tracking.",
+      "**Don't** use the 1px-offset text shadow outside the inventory slot count."
+    ]
+  }
+}

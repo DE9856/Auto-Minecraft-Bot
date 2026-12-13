@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "ui/index.html"
+        ],
+        "createdAt": "2026-12-13T09:20:06.029Z",
+        "reason": "Claude: the dot only shows while the agent process is actually running a task (hidden otherwise) and respects prefers-reduced-motion; it marks real live state, not decoration"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "files": [
+          "ui/index.html"
+        ],
+        "createdAt": "2026-12-13T09:37:13.263Z",
+        "reason": "user confirmed: brief names Geist; user approved downloading it (2026-12-13)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "ui/index.html"
+        ],
+        "createdAt": "2026-12-13T09:37:13.275Z",
+        "reason": "Claude: indeterminate progress bar shown only while the world is starting (real state), not decoration"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "ui/index.html"
+        ],
+        "createdAt": "2026-12-13T09:37:13.286Z",
+        "reason": "Claude: static false positive; status pill and panel heads are fixed-height flex rows that centre their text (12px inset on panel heads)"
+      }
+    ]
+  }
+}
