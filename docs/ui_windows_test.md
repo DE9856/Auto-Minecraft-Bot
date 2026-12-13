@@ -8,7 +8,7 @@ Read CHANGELOG §43–50 first: what each part does, what was tested without a w
 
 1. Docker Desktop (running), Ollama with `qwen3:4b-instruct` (`ollama pull qwen3:4b-instruct`), Python 3.11+, Node.js 18+. Java 21 is found in the Minecraft launcher's folders by `scripts/play.py`.
 2. `server/server-1.21.1.jar` (not in git): copy it from the other laptop or download Mojang's 1.21.1 server jar.
-3. `python -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`.
+3. `python -m venv .venv`, then `.venv\Scripts\pip install -r agent\requirements.txt`.
 4. `cd bot`, `npm install`. The page serves Minecraft textures from `bot/node_modules/prismarine-viewer`; without it the sprites show as letters.
 5. Build the bot image with the new bridge: `docker build -f sandbox/Dockerfile -t craftmind-sandbox .` (from the repo root).
 6. `.venv\Scripts\python -m pytest -q tests/test_ui.py` should pass (the whole suite passed on Linux: 136).
