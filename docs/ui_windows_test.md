@@ -11,6 +11,7 @@ Read CHANGELOG §43–50 first: what each part does, what was tested without a w
 3. `python -m venv .venv`, then `.venv\Scripts\pip install -r agent\requirements.txt`.
 4. `cd bot`, `npm install`. The page serves Minecraft textures from `bot/node_modules/prismarine-viewer`; without it the sprites show as letters.
 5. Build the bot image with the new bridge: `docker build -f sandbox/Dockerfile -t craftmind-sandbox .` (from the repo root).
+5b. Optional, for the predicted map (§53): `.venv\Scripts\python scripts\build_seedmap.py` (needs gcc, cc or clang; MinGW's gcc works). Without it the page has no preview and works as before.
 6. `.venv\Scripts\python -m pytest -q tests/test_ui.py` should pass (the whole suite passed on Linux: 136).
 
 ## Run

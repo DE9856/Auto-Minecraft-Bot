@@ -5,6 +5,7 @@ import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +13,7 @@ from agent.mcdata import game_data
 from ui import commands
 
 ITEMS = game_data().items
+ROOT = Path(__file__).resolve().parent.parent
 
 
 @pytest.mark.parametrize("text, item, count", [
@@ -246,6 +248,68 @@ def test_walks_under_leaves_go_by_x_and_z():
     assert app.surface_y(0, 0) is None and app.surface_y(1, 0) == 71 and app.surface_y(5, 5) is None
     app.bot_status = lambda: None                       # an older bot: keep the canopy height (it has no moveToXZ)
     assert app.surface_y(0, 0) == 140
+
+
+def test_seedmap_biome_ids_match_cubiomes():
+    """ui.seedmap's id -> name table, checked against the pinned cubiomes enum (pre-1.18 names for renamed biomes)."""
+    import re
+    from ui.seedmap import BIOMES
+    src = (ROOT / "third_party" / "cubiomes" / "biomes.h").read_text()
+    body = re.sub(r"//.*", "", src[src.index("enum BiomeID"):].split("{", 1)[1].split("};", 1)[0])
+    ids, cur, named = {}, -1, {}
+    for part in filter(None, (p.strip() for p in body.split(","))):
+        name, _, val = (s.strip() for s in part.partition("="))
+        if m := re.fullmatch(r"(\w+)\s*\+\s*128", val):   # the "variant" biomes: sunflower_plains = plains+128
+            cur = named[m.group(1)] + 128
+        elif val and not re.fullmatch(r"-?(0x)?[0-9a-fA-F]+", val):
+            continue                      # an alias of another name
+        else:
+            cur = int(val, 0) if val else cur + 1
+        named[name] = cur
+        ids.setdefault(cur, set()).add(name)
+    renamed = {"windswept_hills": "mountains", "snowy_plains": "snowy_tundra", "sparse_jungle": "jungle_edge",
+               "stony_shore": "stone_shore", "old_growth_pine_taiga": "giant_tree_taiga", "windswept_forest": "wooded_mountains",
+               "wooded_badlands": "wooded_badlands_plateau", "windswept_gravelly_hills": "gravelly_mountains",
+               "old_growth_birch_forest": "tall_birch_forest", "old_growth_spruce_taiga": "giant_spruce_taiga",
+               "windswept_savanna": "shattered_savanna"}
+    for bid, (name, _) in BIOMES.items():
+        assert renamed.get(name, name) in ids.get(bid, set()), (bid, name, ids.get(bid))
+
+
+def test_seedmap_tiles(monkeypatch):
+    """Predicted chunks from the program's output: water below sea level, ice on frozen seas, cache, `have`, order."""
+    import struct
+    import ui.seedmap as sm
+    runs = []
+
+    def fake_run(cmd, **kw):   # every cell: plains at 70, except cell (0, 0) of each tile deep ocean at 40
+        x4, z4, n = int(cmd[3]), int(cmd[4]), int(cmd[5])
+        runs.append((x4, z4))
+        vals = []
+        for j in range(n):
+            for i in range(n):
+                vals += [24, 40] if (i, j) == (0, 0) else [1, 70]
+        return type("R", (), {"stdout": struct.pack(f"<{len(vals)}h", *vals)})()
+    monkeypatch.setattr(sm.subprocess, "run", fake_run)
+    s = sm.SeedMap(1, "1.21.1", program=Path(__file__))   # any existing file counts as the program
+    got = s.chunks(0, 0, 9, 1)
+    assert sorted(runs) == [(0, 0), (32, 0)] and len(got) == 20            # two 8 x 8-chunk tiles, only the box returned
+    first = next(c for c in got if (c["cx"], c["cz"]) == (0, 0))
+    assert first["n"][first["i"][0]] == "deep_ocean" and first["h"][0] == 62 and first["d"][0] == 22
+    assert first["n"][first["i"][1]] == "plains" and first["h"][1] == 70 and first["d"][1] == 0
+    assert first["c"][1] == 127 << 16 | 178 << 8 | 56                        # grass, as on the real map
+    assert s.chunks(0, 0, 9, 1, have={"0,0"}) and len(runs) == 2             # cached: no new runs
+    assert all(c["cx"] or c["cz"] for c in s.chunks(0, 0, 1, 1, have={"0,0"}))
+    assert sm.SeedMap(1, "1.21.1", program=Path("missing")).chunks(0, 0, 1, 1) == []
+
+
+@pytest.mark.skipif(not (ROOT / "ui" / "seedmap" / "bin").is_dir(), reason="seedmap not built (scripts/build_seedmap.py)")
+def test_seedmap_program_knows_a_real_spot():
+    """Seed 12345's spawn (90, -35) is dark forest on a hill, as the live world showed (CHANGELOG §53)."""
+    from ui.seedmap import SeedMap
+    c = next(c for c in SeedMap(12345, "1.21.1").chunks(5, -3, 5, -3))
+    k = ((-35 % 16) >> 2) * 4 + ((90 % 16) >> 2)
+    assert c["n"][c["i"][k]] == "dark_forest" and 120 < c["h"][k] < 150
 
 
 def test_tasks_wait_in_the_queue_behind_a_walk():

@@ -419,6 +419,8 @@ details.tech pre { margin: 0; max-height: 240px; overflow: auto; padding: 8px 12
 .legend input:checked::after { transform: translateX(12px); background: #fff; }
 .legend .sw { width: 10px; height: 10px; border-radius: 50%; justify-self: center; box-shadow: 0 0 0 1.5px rgba(12, 18, 14, .9); }
 .legend img, .legend svg.i { width: 14px; height: 14px; justify-self: center; }
+/* predicted terrain: the real map's green, faded and checkered like the 4-block cells it's drawn in */
+.pred-sw { background: repeating-conic-gradient(rgba(127, 178, 56, .55) 0 25%, rgba(127, 178, 56, .3) 0 50%) 0 0 / 6px 6px !important; border-radius: 2px !important; }
 .legend p { margin: 6px 12px 2px; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
 .ctx { z-index: 4; width: 252px; flex-direction: column; align-items: stretch; gap: 0; transform-origin: var(--ox, 0) var(--oy, 0); animation: pop-in .18s var(--ease) both; }
 .ctx-head { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 10px 8px 10px 10px; border-bottom: 1px solid var(--line); }
@@ -706,6 +708,7 @@ details.tech pre { margin: 0; max-height: 240px; overflow: auto; padding: 8px 12
         <label><svg class="i" style="color:var(--sand)"><use href="#i-pin"/></svg>Home and waypoints<input type="checkbox" data-layer="places" checked></label>
         <label><span class="sw" style="background:var(--sand);border-radius:2px;height:3px"></span>Trail<input type="checkbox" data-layer="trail" checked></label>
         <label><span class="sw" style="background:transparent;box-shadow:0 0 0 1px var(--text-3);border-radius:1px"></span>Chunk grid<input type="checkbox" data-layer="grid" checked></label>
+        <label id="predLayer"><span class="sw pred-sw"></span>Predicted terrain<input type="checkbox" data-layer="predicted" checked></label>
         <h3 style="margin-top:6px">Reveal terrain</h3>
         <div class="findrow"><select class="select" id="revealSize" aria-label="Area to reveal">
           <option value="128">256 × 256</option><option value="256" selected>512 × 512</option><option value="384">768 × 768</option>
@@ -720,7 +723,7 @@ details.tech pre { margin: 0; max-height: 240px; overflow: auto; padding: 8px 12
         </select><button class="btn sm" type="button" id="findBtn">Find</button></div>
         <label><img class="px" src="/tex/item/bell.png" alt="">Located structures<input type="checkbox" data-layer="structures" checked></label>
         <p>Structures are located by the Minecraft server from the world's seed (its <span class="mono">locate</span> command), nearest to the bot.
-        Terrain comes from the world's saved files and updates every 20 s. Dark areas haven't been explored. The arrow shows the way the bot faces (worked out from its movement if the bot doesn't report it); a walk's dotted line is straight, not the pathfinder's route.</p>
+        Terrain comes from the world's saved files and updates every 20 s. Where the server hasn't generated the world yet, the map shows <b>predicted terrain</b>, faded and in 4-block steps: biomes and heights worked out from the seed alone (cubiomes, the engine seed-map sites use). It is replaced by the real terrain chunk by chunk as it's saved. Dark areas are neither. The arrow shows the way the bot faces (worked out from its movement if the bot doesn't report it); a walk's dotted line is straight, not the pathfinder's route.</p>
       </div>
       <div class="float panel north" aria-hidden="true"><svg class="i"><use href="#i-send"/></svg>N</div>
       <div class="float panel keyrow" id="keyrow" aria-label="Map key" hidden>
@@ -730,6 +733,7 @@ details.tech pre { margin: 0; max-height: 240px; overflow: auto; padding: 8px 12
         <span><i style="background:var(--teal);transform:rotate(45deg) scale(.8)"></i>Waypoint</span>
         <span><i style="background:var(--red);border-radius:50%"></i>Hostile</span>
         <span><i style="background:#c9d4c8;border-radius:50%"></i>Animal</span>
+        <span id="predKey" hidden><i class="pred-sw"></i>Predicted</span>
       </div>
       <div class="float panel hint" id="hint" hidden><img class="px" src="/tex/item/grass_block.png" alt=""><span><b>Click the map to pick a spot</b>then walk there, or save it</span></div>
       <div class="float panel revealbar" id="revealBar" hidden></div>
@@ -882,6 +886,7 @@ function render(s) {
   document.querySelectorAll(".confirm:not(.done) .hint").forEach(updateHint);
   if (prev.world !== s.world) {
     $("mapbox").classList.toggle("offline", s.world !== "on");
+    $("predLayer").hidden = !s.seedmap;   // the seed-map program isn't built (scripts/build_seedmap.py)
     if (s.world === "on") { loadPlaces(); map.terrainSoon(0); } else { resetVitals(); map.reset(); places = { home: null, waypoints: [] }; }
   }
   void running;
@@ -1435,8 +1440,9 @@ const map = (() => {
   const STRUCT_ICON = { village: "bell", mineshaft: "rail", ruined_portal: "obsidian", shipwreck: "oak_boat", ocean_ruin: "prismarine_shard",
     desert_pyramid: "sandstone", jungle_pyramid: "mossy_cobblestone", igloo: "snowball", swamp_hut: "cauldron", pillager_outpost: "crossbow_standby",
     trial_chambers: "trial_key", stronghold: "ender_eye" };   // the bot as drawn (eases toward the real position), the selection ripple
-  const layers = { mobs: true, items: true, ores: true, stations: true, places: true, trail: true, grid: true, structures: true };
+  const layers = { mobs: true, items: true, ores: true, stations: true, places: true, trail: true, grid: true, structures: true, predicted: true };
   const chunks = new Map();   // "cx,cz" -> {v, h, d, c, n, i, img (16×16 canvas)}
+  const pred = new Map();     // "cx,cz" -> the seed's prediction: {h, d, c, n, i} per 4-block cell (16 a chunk), img (4×4 canvas)
   const trail = [];
   const sprites = {};
   const img = (name) => { if (!sprites[name]) { sprites[name] = new Image(); sprites[name].src = `/tex/item/${name}.png`; sprites[name].onload = draw; } return sprites[name]; };
@@ -1494,6 +1500,7 @@ const map = (() => {
   let fetching = false, tTimer = null;
   function terrainSoon(ms = 350) { clearTimeout(tTimer); tTimer = setTimeout(fetchTerrain, ms); }
   async function fetchTerrain() {
+    fetchPredicted();   // instant from the seed; the real chunks below replace it where they exist
     if (state.world !== "on" || fetching || !W) return;
     const pad = 1;
     let cx0 = Math.floor(wx(0) / 16) - pad, cx1 = Math.floor(wx(W) / 16) + pad, cz0 = Math.floor(wz(0) / 16) - pad, cz1 = Math.floor(wz(H) / 16) + pad;
@@ -1512,6 +1519,42 @@ const map = (() => {
     fetching = false;
     $("loadingTag").hidden = true;
   }
+  /* the seed's predicted terrain, where the real one isn't saved yet: the view's middle first, then the rest */
+  let predicting = false;
+  async function fetchPredicted() {
+    if (state.world !== "on" || !state.seedmap || !layers.predicted || predicting || !W) return;
+    const ccx = Math.floor(cam.x / 16), ccz = Math.floor(cam.z / 16);
+    const full = [Math.max(Math.floor(wx(0) / 16) - 1, ccx - 31), Math.max(Math.floor(wz(0) / 16) - 1, ccz - 31),
+                  Math.min(Math.floor(wx(W) / 16) + 1, ccx + 32), Math.min(Math.floor(wz(H) / 16) + 1, ccz + 32)];
+    const near = [Math.max(full[0], ccx - 8), Math.max(full[1], ccz - 8), Math.min(full[2], ccx + 7), Math.min(full[3], ccz + 7)];
+    predicting = true;
+    try {
+      for (const [cx0, cz0, cx1, cz1] of [near, full]) {
+        const have = [];
+        for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) if (pred.has(`${cx},${cz}`)) have.push(`${cx},${cz}`);
+        if (have.length === (cx1 - cx0 + 1) * (cz1 - cz0 + 1)) continue;
+        const r = await api("/api/seedmap", { cx0, cz0, cx1, cz1, have });
+        for (const c of r.chunks) pred.set(`${c.cx},${c.cz}`, c);
+        for (const c of r.chunks) { shadePred(c); const s = pred.get(`${c.cx},${c.cz + 1}`); if (s) shadePred(s); }
+        if (r.chunks.length) { $("predKey").hidden = false; draw(); readout(); }
+      }
+    } catch {}
+    predicting = false;
+  }
+  function shadePred(c) {   // like shade(), on the 4 × 4 cells
+    const north = pred.get(`${c.cx},${c.cz - 1}`);
+    const cv = c.img || (c.img = Object.assign(document.createElement("canvas"), { width: 4, height: 4 }));
+    const g = cv.getContext("2d"), im = g.createImageData(4, 4);
+    for (let k = 0; k < 16; k++) {
+      const x = k & 3, z = k >> 2, col = c.c[k], hh = c.h[k];
+      const nh = z > 0 ? c.h[k - 4] : north ? north.h[k + 12] : hh;
+      let f;
+      if (c.d[k] > 0) { const q = c.d[k] * .1; f = q < .5 ? 255 : q > .9 ? 180 : 220; }
+      else f = hh > nh + 1 ? 255 : hh < nh - 1 ? 180 : 220;
+      im.data[k * 4] = (col >> 16 & 255) * f / 255; im.data[k * 4 + 1] = (col >> 8 & 255) * f / 255; im.data[k * 4 + 2] = (col & 255) * f / 255; im.data[k * 4 + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  }
   setInterval(() => { if (state.world === "on") fetchTerrain(); }, 10000);
   function shade(c) {
     const north = chunks.get(`${c.cx},${c.cz - 1}`);
@@ -1528,9 +1571,12 @@ const map = (() => {
     g.putImageData(im, 0, 0);
   }
   function columnAt(x, z) {
-    const c = chunks.get(`${Math.floor(x / 16)},${Math.floor(z / 16)}`); if (!c) return null;
-    const k = ((((z % 16) + 16) % 16) << 4) | (((x % 16) + 16) % 16);
-    return { name: c.n[c.i[k]], y: c.h[k], depth: c.d[k] };
+    const key = `${Math.floor(x / 16)},${Math.floor(z / 16)}`, lx = ((x % 16) + 16) % 16, lz = ((z % 16) + 16) % 16;
+    const c = chunks.get(key);
+    if (c) { const k = (lz << 4) | lx; return { name: c.n[c.i[k]], y: c.h[k], depth: c.d[k] }; }
+    const p = layers.predicted && pred.get(key); if (!p) return null;
+    const k = ((lz >> 2) << 2) | (lx >> 2);   // its 4-block cell; the name is the biome, not a block
+    return { name: p.n[p.i[k]], y: p.h[k], depth: p.d[k], predicted: true };
   }
 
   /* live data */
@@ -1555,11 +1601,15 @@ const map = (() => {
     // terrain
     const cx0 = Math.floor(wx(0) / 16), cx1 = Math.floor(wx(W) / 16), cz0 = Math.floor(wz(0) / 16), cz1 = Math.floor(wz(H) / 16);
     for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
-      const c = chunks.get(`${cx},${cz}`); if (!c?.img) continue;
+      const c = chunks.get(`${cx},${cz}`)?.img ? chunks.get(`${cx},${cz}`) : null;
+      const p = !c && layers.predicted ? pred.get(`${cx},${cz}`) : null;   // the real chunk, else the seed's prediction
+      if (!c && !p?.img) continue;
       const x = sx(cx * 16), y = sz(cz * 16), size = 16 * s;
-      ctx.drawImage(c.img, Math.floor(x), Math.floor(y), Math.ceil(size + (x % 1 ? 1 : 0)), Math.ceil(size + (y % 1 ? 1 : 0)));
+      if (p) ctx.globalAlpha = .5;   // predicted: faded, so the real terrain stands out next to it
+      ctx.drawImage((c || p).img, Math.floor(x), Math.floor(y), Math.ceil(size + (x % 1 ? 1 : 0)), Math.ceil(size + (y % 1 ? 1 : 0)));
+      ctx.globalAlpha = 1;
     }
-    if (chunks.size) { ctx.fillStyle = "rgba(12,18,14,.08)"; ctx.fillRect(0, 0, W, H); }   // sits the terrain into the dark UI
+    if (chunks.size || pred.size) { ctx.fillStyle = "rgba(12,18,14,.08)"; ctx.fillRect(0, 0, W, H); }   // sits the terrain into the dark UI
     // grid
     const lines = [];
     if (layers.grid && s >= 1.4) {
@@ -1755,7 +1805,10 @@ const map = (() => {
   document.querySelectorAll("#zoomSeg button").forEach((b) => b.onclick = () => { setRange(+b.dataset.r); });
   $("recenter").onclick = () => setFollow(true);
   $("layersBtn").onclick = () => { const l = $("legend"); l.hidden = !l.hidden; $("layersBtn").setAttribute("aria-expanded", !l.hidden); };
-  document.querySelectorAll("#legend input[data-layer]").forEach((i) => i.onchange = () => { layers[i.dataset.layer] = i.checked; draw(); });
+  document.querySelectorAll("#legend input[data-layer]").forEach((i) => i.onchange = () => {
+    layers[i.dataset.layer] = i.checked; draw();
+    if (i.dataset.layer === "predicted") { $("predKey").hidden = !i.checked || !pred.size; if (i.checked) fetchPredicted(); }
+  });
   canvas.addEventListener("keydown", (e) => {
     const step = 16 / cam.s * 4, k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
     if (k) { e.preventDefault(); setFollow(false); goal.x += k[0]; goal.z += k[1]; animate(); terrainSoon(); }
@@ -1771,7 +1824,7 @@ const map = (() => {
     if (hover) {
       const col = columnAt(hover.x, hover.z);
       r.replaceChildren(h("span", { class: "ttl", text: "Pointer" }), h("div", {}, "X ", h("b", { text: hover.x }), "  Y ", h("b", { text: col ? col.y : "?" }), "  Z ", h("b", { text: hover.z })),
-        h("div", { class: "nm", text: col ? `${cap(col.name)}${col.depth ? `, ${col.depth} deep` : ""}` : "Not explored" }));
+        h("div", { class: "nm", text: col ? `${cap(col.name)}${col.depth ? `, ${col.depth} deep` : ""}${col.predicted ? " · predicted" : ""}` : "Not explored" }));
     } else {
       r.replaceChildren(h("span", { class: "ttl", text: "Bot" }), h("div", {}, "X ", h("b", { text: Math.round(bot.x) }), "  Y ", h("b", { text: Math.round(bot.y) }), "  Z ", h("b", { text: Math.round(bot.z) })),
         h("div", { class: "nm", text: data?.biome ? cap(data.biome) : "" }));
@@ -1787,12 +1840,14 @@ const map = (() => {
     const ctxEl = $("ctx");
     /* under tree leaves the heightmap is the canopy, which the bot can't stand on from the forest floor:
        with moveToXZ (a bot with /status) the walk goes by x and z and the pathfinder finds the ground */
-    const stand = !col ? null : (/_leaves$/.test(col.name || "") && bstat) ? null : col.y + 1;
+    /* a predicted spot's height is only approximate, so it walks by x and z too (needs moveToXZ: a bot with /status) */
+    const pr = !!col?.predicted, exact = col && !pr;
+    const stand = !col || pr ? null : (/_leaves$/.test(col.name || "") && bstat) ? null : col.y + 1;
     const dist = bot ? Math.round(Math.hypot(bot.x - x - .5, bot.z - z - .5)) : null;
-    const nav = h("button", { class: "btn primary", type: "button", disabled: !col || !botOk }, icon("flag"), state.busy ? "Queue a walk here" : "Navigate here");
+    const nav = h("button", { class: "btn primary", type: "button", disabled: !col || !botOk || (pr && !bstat) }, icon("flag"), state.busy ? "Queue a walk here" : "Navigate here");
     nav.onclick = () => askWalk(x, stand, z);
     const nameRow = h("div", { class: "ctx-name", hidden: true }, h("input", { placeholder: "Waypoint name", maxlength: 40, "aria-label": "Waypoint name" }), h("button", { class: "btn sm primary", type: "button" }, "Save"));
-    const save = h("button", { class: "btn ghost sm", type: "button", disabled: !col }, icon("pin"), "Save as waypoint");
+    const save = h("button", { class: "btn ghost sm", type: "button", disabled: !exact }, icon("pin"), "Save as waypoint");
     save.onclick = () => { nameRow.hidden = false; nameRow.querySelector("input").focus(); };
     const saveName = async () => {
       const name = nameRow.querySelector("input").value.trim(); if (!name) return;
@@ -1800,17 +1855,21 @@ const map = (() => {
     };
     nameRow.querySelector("button").onclick = saveName;
     nameRow.querySelector("input").onkeydown = (e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") select(null); };
-    const home = h("button", { class: "btn ghost sm", type: "button", disabled: !col }, icon("home"), "Set as home");
+    const home = h("button", { class: "btn ghost sm", type: "button", disabled: !exact }, icon("home"), "Set as home");
     home.onclick = async () => { try { places = await api("/api/places", { op: "home", x, y: stand, z }); toast("Home set. Say “return to base” to walk back."); select(null); } catch (err) { toast(err.message, "err"); } };
     const wp = (places.waypoints || []).find((w) => w.x === x && w.z === z);
     const del = wp ? h("button", { class: "btn ghost sm danger", type: "button" }, icon("x"), `Delete “${wp.name}”`) : null;
     if (del) del.onclick = async () => { try { places = await api("/api/places", { op: "remove", name: wp.name }); select(null); } catch (err) { toast(err.message, "err"); } };
     ctxEl.replaceChildren(...[
-      h("div", { class: "ctx-head" }, h("span", { class: "art" }, col ? sprite(col.name) : icon("dot")),
-        h("div", {}, h("b", { text: col ? cap(col.name) : "Not explored" }), h("small", { text: `${x} ${col ? stand : "?"} ${z}${dist != null ? ` · ${dist} m` : ""}` })),
+      h("div", { class: "ctx-head" }, h("span", { class: "art" }, exact ? sprite(col.name) : icon("dot")),
+        h("div", {}, h("b", { text: !col ? "Not explored" : pr ? `${cap(col.name)} (predicted)` : cap(col.name) }),
+          h("small", { text: `${x} ${!col ? "?" : pr ? `~${col.y + 1}` : stand ?? "?"} ${z}${dist != null ? ` · ${dist} m` : ""}` })),
         h("button", { class: "btn ghost sm icon", type: "button", "aria-label": "Close", onclick: () => select(null) }, icon("x"))),
       h("div", { class: "ctx-acts" }, nav, save, nameRow, home, del),
       !col ? h("div", { class: "ctx-note", text: "The server hasn't saved this part of the world, so its height isn't known. Pick a spot on the terrain." })
+        : pr ? h("div", { class: "ctx-note", text: bstat
+            ? "Predicted from the seed: the bot walks there by x and z and finds the ground. To save it as a place, wait for the real terrain (or Reveal terrain)."
+            : "Predicted from the seed, so its height is only approximate, and this bot can't walk to a spot without one. Reveal terrain to get the real one." })
         : !botOk ? h("div", { class: "ctx-note", text: "Waiting for the bot to connect." }) : null].filter(Boolean));
     ctxEl.hidden = false;
     ctxEl.style.animation = "none"; void ctxEl.offsetWidth; ctxEl.style.animation = "";
@@ -1836,7 +1895,7 @@ const map = (() => {
 
   return {
     update, draw, terrainSoon,
-    reset() { facingYaw = null; data = null; bot = null; bd = null; heading = null; trail.length = 0; target = null; preview = null; selected = null; chunks.clear(); $("ctx").hidden = true; readout(); hint(); draw(); },
+    reset() { facingYaw = null; data = null; bot = null; bd = null; heading = null; trail.length = 0; target = null; preview = null; selected = null; chunks.clear(); pred.clear(); $("predKey").hidden = true; $("ctx").hidden = true; readout(); hint(); draw(); },
     setTarget(t) { target = t; hint(); animate(); },
     center() { return { x: cam.x, z: cam.z }; },
     revealBox(b) { revealArea = b; draw(); },

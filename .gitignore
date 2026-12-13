@@ -53,3 +53,6 @@ desktop.ini
 
 # ---- Claude Code: personal settings (shared settings in .claude/settings.json stay tracked)
 .claude/settings.local.json
+
+# the seed-map program, built by scripts/build_seedmap.py
+ui/seedmap/bin/

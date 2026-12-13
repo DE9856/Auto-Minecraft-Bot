@@ -1334,3 +1334,72 @@ Everything comes from `/api/state`. The panel closes on Escape or a click outsid
 - At night the bot dies often on long walks; the page can't help with that, but a death is now reported.
 
 137 tests pass (136 + the leaves test; the death case is in an existing test).
+
+
+## 53. 2026-12-14: predicted terrain from the seed, replaced by the real map as it's saved
+
+**Why.** The user wants the map to appear instantly, with the real terrain filling in over it chunk by chunk. Until now, areas the server hadn't generated were dark, and Reveal terrain takes about 80 s for 256 × 256 blocks.
+
+**Choosing the source.**
+- **No hosted API:** there is no seed-map API to call. Chunkbase has none, as already found in §49, and other seed-map sites are web apps only.
+- **cubiomespi (PyPI):** downloaded and read but not installed, then rejected:
+  - its newest version is 1.20;
+  - it gives one point per call, setting up the generator again each time;
+  - it has no height;
+  - its path to `lib.dll` is hard-coded, so it runs on Windows only;
+  - it ships a prebuilt DLL from one author, which can't be checked.
+- **Chosen:** cubiomes itself (MIT), the engine those sites use, with an exact `MC_1_21_1`. It is vendored in `third_party/cubiomes/`, pinned to commit `e61f905` and trimmed to the 5 source files and the tables needed (see its README).
+
+**What.**
+- **`ui/seedmap/seedmap.c`:** a small program. `seedmap <version> <seed> <x4> <z4> <w> <h>` writes, for each 4-block cell, the biome id and an approximate surface height.
+  - The height is the terrain's "depth" climate value, as cubiomes' `mapApproxHeight` uses for 1.18+.
+  - The biome is sampled at that height, not at sea level. Biomes have been 3D since 1.18: at y 63 under seed 12345's spawn hill the biome is Lush Caves, not the Dark Forest on top.
+  - It is a program, not a library loaded into Python. This laptop's only compiler is a 32-bit MinGW gcc 6.3, which can't build a DLL that 64-bit Python can load, and a separate program works the same on Linux.
+- **`scripts/build_seedmap.py`:** builds it into `ui/seedmap/bin/`, which is ignored by git. It uses gcc, cc or clang. Without the program, `/api/state` says `seedmap: false` and the page works as before.
+- **`ui/seedmap/__init__.py`:** turns the output into map chunks.
+  - Each chunk has 16 cells with the biome, a colour, height and water depth.
+  - Colours: each biome gets its usual top block (forest → leaves, desert → sand, snowy slopes → snow…), coloured with the real map's `color_of`.
+  - Ground below sea level shows water (ice on frozen seas).
+  - The work is done in 8 × 8-chunk tiles, several at once, and cached (256 tiles, about 50 MB at most).
+  - The biome id table is checked against cubiomes' enum by a test.
+- **`POST /api/seedmap {cx0, cz0, cx1, cz1, have}`:** the predicted chunks in a box of at most 64 × 64 chunks that the page doesn't already have, nearest the centre first.
+- **Page (`ui/index.html`):**
+  - With each terrain fetch, it asks for the prediction twice: first the 16 × 16 chunks around the camera, then the whole view.
+  - Predicted chunks are drawn only where no real chunk exists, faded to half opacity, in 4-block cells with the same hill shading. A real chunk replaces its predicted one as soon as the region files have it.
+  - The map key has "Predicted", and the layers panel a "Predicted terrain" toggle with an explanation.
+  - Hover reads "Desert · predicted". The spot panel says "Desert (predicted)", with the height as `~70`.
+  - Navigate here works on predicted spots, walking by x and z (`moveToXZ`). Save as waypoint and Set as home are disabled there with a note, because their height is only approximate.
+
+**Speed.** Measured on this laptop:
+
+| What | Time |
+|---|---|
+| One 8 × 8-chunk tile | about 0.11 s |
+| A full Wide view (900 chunks) | 0.96 s |
+| The same view again (cached) | 4 ms |
+
+The first run after building is slower (0.8 s), because Windows checks a new program.
+
+**Accuracy against the real saved terrain.** Every 4-block cell of every saved chunk, leaf-topped columns left out (the prediction has no trees):
+
+| Seed | Cells | Land/water agree | Height error, median | Mean miss | Within 8 blocks |
+|---|---|---|---|---|---|
+| 12345 | 18,229 | 99% | +1 | 3.9 | 91% |
+| 67890 | 11,932 | 91% | 0 | 3.7 | 92% |
+
+Seed 67890's lower land/water score is mostly narrow rivers, which 4-block cells can't follow exactly. Spot checks:
+- Seed 12345's spawn (90, −35): predicted Dark Forest at height 134. The bot reported `dark_forest`, standing on the canopy at y 142.
+- Seed 67890's spawn: predicted Sparse Jungle, and `/observe` said `sparse_jungle`.
+- A predicted desert spot said "~70"; after Reveal terrain, the real top there is sand at y 70.
+
+**Live check (seed 67890, fresh world):**
+- The Wide view showed the prediction at once. Within seconds the already-generated area around spawn turned real, and the prediction continued it seamlessly (river, coast, jungle edge).
+- 600 blocks east, everything was predicted (desert, a river, jungle). Reveal terrain (289 chunks, about 40 s) replaced it with real terrain matching it closely.
+- No console errors.
+
+**Tests:** 140 pass. New tests cover:
+- the biome ids against cubiomes' enum;
+- tiles from a stand-in program: water and depth below sea level, colours, the cache, `have`, only the box returned, and no program means no chunks;
+- seed 12345's spawn cell from the real program (skipped if it isn't built).
+
+Nothing in `agent/` or `bot/src` changed, and the bot learns nothing from the prediction.

@@ -37,6 +37,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from ui import commands
+from ui.seedmap import PROGRAM as SEEDMAP_PROGRAM, SeedMap
 from ui.terrain import Terrain
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -105,6 +106,7 @@ class App:
         self.next_id = 1
         self.nav: dict | None = None   # the walk in progress
         self._terrain: Terrain | None = None
+        self._seedmap: SeedMap | None = None
         self.locate_lock = threading.Lock()
         self.console_lock = threading.Lock()   # one writer at a time on the server's stdin
         self.reveal_job: dict | None = None
@@ -130,7 +132,8 @@ class App:
                 "task": self.task, "stopping": self.stop_asked, "seeds": self.seeds,
                 "nav": {k: v for k, v in self.nav.items() if k != "cancel"} if self.nav else None,
                 "queue": [dict(q) for q in self.queue], "busy": self.busy(),
-                "reveal": {k: v for k, v in self.reveal_job.items() if k != "cancel"} if self.reveal_job else None}
+                "reveal": {k: v for k, v in self.reveal_job.items() if k != "cancel"} if self.reveal_job else None,
+                "seedmap": SEEDMAP_PROGRAM.is_file()}
 
     def busy(self) -> bool:
         return (self.agent is not None and self.agent.poll() is None) or self.nav is not None
@@ -309,6 +312,17 @@ class App:
         if self._terrain is None or self._terrain.dir != region:
             self._terrain = Terrain(region)
         return self._terrain
+
+    @property
+    def seedmap(self) -> SeedMap | None:
+        """The world's predicted map (from the seed alone), or None when there's no world. Usable while
+        the world is still starting: the prediction needs only the seed."""
+        if not self.world:
+            return None
+        key = (self.world.seed, self.world.version)
+        if self._seedmap is None or (self._seedmap.seed, self._seedmap.version) != key:
+            self._seedmap = SeedMap(*key)
+        return self._seedmap
 
     def save_world(self) -> None:
         """Ask the server to write its chunks (at most every 20 s), so the region files show the newest terrain."""
@@ -788,6 +802,20 @@ def make_handler(app: App):
                     return self._json(200, {"chunks": t.chunks(*box, known=known)})
                 except (KeyError, TypeError, ValueError) as e:
                     return self._json(400, {"error": f"bad request: {e}"})
+            if path == "/api/seedmap":   # the predicted map, for the parts the region files don't have yet
+                sm = app.seedmap
+                if not sm or not sm.available:
+                    return self._json(200, {"chunks": [], "available": False})
+                try:
+                    box = [int(body[k]) for k in ("cx0", "cz0", "cx1", "cz1")]
+                    if box[2] < box[0] or box[3] < box[1] or (box[2] - box[0] + 1) * (box[3] - box[1] + 1) > 64 * 64:
+                        return self._json(400, {"error": "the box must be at most 64 x 64 chunks"})
+                    have = {str(k) for k in body.get("have") or []}
+                    return self._json(200, {"chunks": sm.chunks(*box, have=have), "available": True})
+                except (KeyError, TypeError, ValueError) as e:
+                    return self._json(400, {"error": f"bad request: {e}"})
+                except (OSError, subprocess.SubprocessError) as e:
+                    return self._json(500, {"error": f"the seed map program failed: {e}"})
             try:
                 if path == "/api/world/start":
                     err = app.start_world(int(body.get("seed_index", 0)), bool(body.get("fresh")))
