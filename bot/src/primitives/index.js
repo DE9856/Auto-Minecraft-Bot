@@ -696,6 +696,16 @@ function makePrimitives (bot, ctx, perception = null) {
     return { x: Math.round(pos.x * 10) / 10, y: Math.round(pos.y * 10) / 10, z: Math.round(pos.z * 10) / 10 }
   }
 
+  // Walk to within `range` blocks of (x, z) at whatever height the ground is: for places the bot hasn't seen yet,
+  // whose y isn't known (the command page's walks to located structures). Not in the agent's prompts.
+  async function moveToXZ (x, z, range = 2) {
+    const fn = 'moveToXZ'
+    if (![x, z, range].every(Number.isFinite)) throw new PrimitiveError(`${fn}: x, z and range must be numbers`)
+    await goTo(fn, new goals.GoalNearXZ(x, z, range))
+    const pos = bot.entity.position
+    return { x: Math.round(pos.x * 10) / 10, y: Math.round(pos.y * 10) / 10, z: Math.round(pos.z * 10) / 10 }
+  }
+
   // Hold an inventory item. destination: 'hand' | 'off-hand' | 'head' | 'torso' | 'legs' | 'feet'
   async function equip (name, destination = 'hand') {
     const fn = 'equip'
@@ -1208,7 +1218,7 @@ function makePrimitives (bot, ctx, perception = null) {
     return report(found || null)
   }
 
-  return { mineBlock, craftItem, smeltItem, placeItem, moveTo, equip, killMob, eat, exploreUntil }
+  return { mineBlock, craftItem, smeltItem, placeItem, moveTo, moveToXZ, equip, killMob, eat, exploreUntil }
 }
 
 // Blocks the pathfinder may build steps/towers with (e.g. to climb out of a pit), like a player would.
