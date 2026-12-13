@@ -1303,3 +1303,34 @@ Everything comes from `/api/state`. The panel closes on Escape or a click outsid
 **The live test then stopped:** with the queue's model server (4.4 GB) and browsers running, only 2.1 GB of memory was free and 6.5 GB of swap was in use. A second world (about 2 GB) would have slowed the queue's runs. The user chose to test on their Windows laptop instead, where there's no queue, so the bot changes can be tested too.
 
 **Branch `ui-command-center`** (pushed to origin): the bot commits from `bot-status` (§48) plus the page work of §43–51, and `docs/ui_windows_test.md`, a hand-off for a Claude session on that laptop (setup, the ten things to test in order, where to look when something breaks). The commit was made in the `../craftmind-bot-status` worktree, so the folder the queue runs from stays on `master` and unchanged (its fingerprint is unaffected). Left out: the queue's results in progress, `skills/library/index.json` (runtime), and the design review screenshots. 136 tests pass on the branch.
+
+
+## 52. 2026-12-14: first live test of the command page, on Windows
+
+**Why.** §43–51 had never run with a live world. This is the checklist in `docs/ui_windows_test.md`, run on the Windows laptop (Python 3.11.9, Docker Desktop 28.4, the rebuilt `craftmind-sandbox` image with `/status` and `moveToXZ`, seed 12345). Each check went through the page's own API and the page in Chrome. Nothing in `agent/` or `bot/src` changed, and `/observe` is unchanged, so the code fingerprint is the same.
+
+**Results, in the doc's order:**
+1. **Start world:** on in 61 s (fresh), 40 s (again). The server listens on 127.0.0.1 and the container reaches it, as expected on Windows. `/api/state` gives `join: localhost:25575`.
+2. **Watch in Minecraft:** the address is right; joining from the game and comparing the arrow with F3 was **not done** (the user skipped it).
+3. **Map terrain:** filled in from the region files; coast, ocean, dark forest and the bot's arrow drawn as expected.
+4. **Bot panel with `/status`:** armour, XP level, day and time, air. `/status` gave `yaw 3.142` at spawn and the arrow pointed south, which matches mineflayer's yaw (π = south). Not compared with F3 in the game.
+5. **Click-to-walk:** a forest spot 16 blocks away: arrived in 6 s. The middle of a 13-deep lake: arrived (the bot swims, so that isn't unreachable). A spot in mid-air, and a waypoint on top of an 80-block cliff: both failed with "It stopped getting closer (… blocks away). The way may be blocked." after three stalls. Cancel walk: took effect at the end of the current move, as documented.
+6. **Home and waypoints:** "return to base" and "go to lookout" are read by the rules into walks to the saved places; both walks ran.
+7. **Queue:** "8 oak log" (Efficient) succeeded in 4 min 52 s (6 programs from templates, 0 LLM calls). A walk home sent 14 s in was queued, started the moment the task ended, and arrived 38 s later.
+8. **Structures:** the server's real reply is `The nearest #minecraft:village (minecraft:village_plains) is at [-144, ~, -832] (843 blocks away)`: tag first, id in brackets. `LOCATED` and the name parsing handle that order, so locate works as written. The walk there used `moveToXZ` and made progress (843 → 774 blocks in 90 s) before it was cancelled. It turned up the death bug below.
+9. **Reveal terrain (256 × 256):** failed the first time (bug below); after the fix, 1,089 chunks (about 340 new) in 83 s. Reply wordings seen: `Marked 256 chunks in minecraft:overworld from [-10, -2] to [5, 13] to be force loaded`, `Marked chunk [22, 14] …`, `Unmarked …`; all match `added`, and every tile was released.
+10. **Stop task** ends the agent at once (exit 1). **Stop world** stops the server, the bot container and both ports in about 3 s.
+
+**Fixed:**
+- **A death on a walk wasn't reported.** The bot was killed three times by zombies at night on the way to the village, and the walk carried on. When the body is already fighting, the bridge's error type stays `Interrupted` (not `Death`), and `_walk` treats `Interrupted` like a timeout. Now a walk also fails with "The bot died on the way." when the program's `events` contain a `death` event (the bridge always records one), and this is checked before arrival, so a respawn near the target doesn't count as arriving. (`ui/server.py`; new test case with a fake bridge.)
+- **Reveal gave up on the first new tile:** "the server didn't confirm the forceload". `forceload add` loads and generates the whole tile before it replies: the reply came about 20 s after the command, past the 15 s wait. The wait is now 120 s. (`ui/server.py`)
+- **Walks under trees aimed at the canopy.** The terrain's height is the `MOTION_BLOCKING` heightmap, which counts leaves, so clicking the forest floor asked the pathfinder for a spot on top of the leaves. Now, with a bot that has `/status` (and so `moveToXZ`), a leaf-topped column has no target height: the walk goes by x and z and the pathfinder finds the ground (tested: arrived under oak leaves in 27 s, at y 61 instead of the canopy's 89). An older bot keeps the old behaviour. The page shows the unknown height as `?` (it printed `null` in the walk and confirm cards, also for structure walks). (`ui/server.py`, `ui/index.html`; new test.)
+- **"World ready · seed · join localhost:undefined":** a reloaded page replays the event backlog before `/api/state` has loaded. The address now comes from the server's own `ready: join …` message, and the seed is left out when it isn't known yet. (`ui/index.html`)
+- **Stop task said "stopping after the current program (press Stop again …)" on Windows,** where SIGTERM ends the agent at once. On Windows it now says "stopping now (on Windows the agent can't finish its current program first)". (`ui/server.py`, `ui/index.html`)
+- **No Java found on a laptop with Feather Client only:** its Java 21 is in `%APPDATA%\.minecraft\jre`, which `find_java()` didn't search (only `runtime`, `JAVA_HOME` and PATH). It now searches both folders. (`scripts/play.py`)
+
+**Noticed, not changed:**
+- Before a reveal, counting the chunks already saved took about 30 s for 1,089 chunks on the first run (every chunk's colours are decoded); 6 s once cached.
+- At night the bot dies often on long walks; the page can't help with that, but a death is now reported.
+
+137 tests pass (136 + the leaves test; the death case is in an existing test).

@@ -989,7 +989,7 @@ function confirmCard(text, tasks, you) {
     if (t.kind === "navigate") {
       map.preview(t);
       return { t, el: h("div", { class: "ctask" }, h("div", { class: "art" }, sprite("compass_00")),
-        h("div", {}, h("div", { class: "what" }, `Walk to ${t.label}`, h("small", { class: "mono", text: `${t.x} ${t.y} ${t.z}${t.why ? " · " + t.why : ""}` })),
+        h("div", {}, h("div", { class: "what" }, `Walk to ${t.label}`, h("small", { class: "mono", text: `${t.x} ${t.y ?? "?"} ${t.z}${t.why ? " · " + t.why : ""}` })),
           h("button", { type: "button", class: "linkbtn", onclick: () => { activateTab("world"); map.focus(t.x, t.z); } }, "Show on map"))) };
     }
     const art = h("div", { class: "art" }, sprite(t.item));
@@ -1147,7 +1147,7 @@ function taskEvent(row) {
   const t = row.text;
   if (/^\d+ [a-z0-9_]+ \(budget/.test(t)) return newRun(row);
   const run = current; if (!run) return;
-  if (/^stopping after/.test(t)) return setRunState(run, "stopping");
+  if (/^stopping (after|now)/.test(t)) return setRunState(run, "stopping");
   if (/^(finished|ended|killed)/.test(t)) {
     run.end = parseTime(row.t);
     const prev = runningStep(run);
@@ -1170,7 +1170,7 @@ function navEvent(row) {
   let e; try { e = JSON.parse(row.text); } catch { return; }
   if (e.op === "start") {
     const w = { kind: "navigate", label: e.label, x: e.x, y: e.y, z: e.z, startDist: e.dist, dist: e.dist, start: parseTime(row.t), end: null, state: "running" };
-    const info = h("div", { class: "navinfo" }, h("div", {}, h("span", { text: "Target" }), h("b", { text: `${e.x} ${e.y} ${e.z}` })),
+    const info = h("div", { class: "navinfo" }, h("div", {}, h("span", { text: "Target" }), h("b", { text: `${e.x} ${e.y ?? "?"} ${e.z}` })),
       h("div", {}, h("span", { text: "Distance" }), w.distEl = h("b", { text: e.dist != null ? `${Math.round(e.dist)} m` : "–" })),
       h("div", {}, h("span", { text: "Moves" }), w.movesEl = h("b", { text: "0" })));
     w.result = h("div");
@@ -1201,7 +1201,7 @@ function setWalk(w, s) {
   w.el.state.replaceChildren(LABEL[s], live ? h("span", { class: "mono", "data-elapsed": "" }) : w.end ? h("span", { class: "mono", text: fmtDur(w.end - w.start) }) : "");
   const pct = s === "arrived" ? 100 : w.startDist ? Math.max(0, Math.min(100, (1 - w.dist / w.startDist) * 100)) : 0;
   w.el.bar.style.width = (["failed", "cancelled"].includes(s) && !pct ? 100 : pct) + "%";
-  w.el.sub.textContent = live ? "with the pathfinder" : `${w.x} ${w.y} ${w.z}`;
+  w.el.sub.textContent = live ? "with the pathfinder" : `${w.x} ${w.y ?? "?"} ${w.z}`;
   tickElapsed(); renderTasks(); renderActivity();
 }
 
@@ -1238,7 +1238,11 @@ function handle(row) {
   if (row.kind === "reveal") return revealEvent(row);
   if (row.kind === "world") {
     lastWorldMsg = row.text; renderOverlay();
-    if (/^ready:/.test(row.text)) sysNote(`World ready · seed ${state.seed ?? ""} · join ${state.join || "localhost:" + state.mc_port} to watch`);
+    if (/^ready:/.test(row.text)) {
+      /* the backlog replays before /api/state has loaded, so the address comes from the server's own message */
+      const join = (row.text.match(/join (\S+)/) || [])[1] || state.join || (state.mc_port ? "localhost:" + state.mc_port : "");
+      sysNote(["World ready", state.seed != null && `seed ${state.seed}`, join && `join ${join} to watch`].filter(Boolean).join(" · "));
+    }
     else if (row.text === "stopped") sysNote("World stopped");
     return;
   }
@@ -1781,7 +1785,9 @@ const map = (() => {
     const col = columnAt(x, z);
     selected = { x, z, col }; ripple = performance.now(); picked = true; hint(); animate();
     const ctxEl = $("ctx");
-    const stand = col ? col.y + 1 : null;
+    /* under tree leaves the heightmap is the canopy, which the bot can't stand on from the forest floor:
+       with moveToXZ (a bot with /status) the walk goes by x and z and the pathfinder finds the ground */
+    const stand = !col ? null : (/_leaves$/.test(col.name || "") && bstat) ? null : col.y + 1;
     const dist = bot ? Math.round(Math.hypot(bot.x - x - .5, bot.z - z - .5)) : null;
     const nav = h("button", { class: "btn primary", type: "button", disabled: !col || !botOk }, icon("flag"), state.busy ? "Queue a walk here" : "Navigate here");
     nav.onclick = () => askWalk(x, stand, z);
@@ -1821,7 +1827,7 @@ const map = (() => {
   }
   async function askWalk(x, y, z) {
     select(null);
-    const label = `${x} ${y} ${z}`;
+    const label = `${x} ${y ?? "?"} ${z}`;
     activateTab("chat");
     const host = botMsg(null, h("p", {}, "Walking to the spot you picked on the map."));
     try { await startTask(host, { kind: "navigate", x, y, z, label }, null, `Navigate to ${label} (picked on the map)`); }

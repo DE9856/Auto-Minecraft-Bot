@@ -42,9 +42,10 @@ def say(msg: str) -> None:
 def find_java(given: str | None) -> str:
     exe = "java.exe" if os.name == "nt" else "java"
     places = [given, os.environ.get("JAVA_HOME") and str(Path(os.environ["JAVA_HOME"]) / "bin" / exe)]
-    launcher = Path(os.environ.get("APPDATA", "")) / ".minecraft" / "runtime"
-    if launcher.is_dir():
-        places += sorted(map(str, launcher.rglob(exe)))
+    # runtime/: the official launcher's Java; jre/: where Feather Client (and some other launchers) put theirs
+    for launcher in (Path(os.environ.get("APPDATA", "")) / ".minecraft" / d for d in ("runtime", "jre")):
+        if launcher.is_dir():
+            places += sorted(map(str, launcher.rglob(exe)))
     places.append(shutil.which("java"))
     for p in filter(None, places):
         try:

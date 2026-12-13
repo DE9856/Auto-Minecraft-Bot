@@ -6,7 +6,7 @@ Read CHANGELOG §43–50 first: what each part does, what was tested without a w
 
 ## Setup
 
-1. Docker Desktop (running), Ollama with `qwen3:4b-instruct` (`ollama pull qwen3:4b-instruct`), Python 3.11+, Node.js 18+. Java 21 is found in the Minecraft launcher's folders by `scripts/play.py`.
+1. Docker Desktop (running), Ollama with `qwen3:4b-instruct` (`ollama pull qwen3:4b-instruct`), Python 3.11+, Node.js 18+. Java 21 is found in the Minecraft launcher's folders by `scripts/play.py` (`%APPDATA%\.minecraft\runtime`, or `jre` for Feather Client; else set `JAVA_HOME`).
 2. `server/server-1.21.1.jar` (not in git): copy it from the other laptop or download Mojang's 1.21.1 server jar.
 3. `python -m venv .venv`, then `.venv\Scripts\pip install -r agent\requirements.txt`.
 4. `cd bot`, `npm install`. The page serves Minecraft textures from `bot/node_modules/prismarine-viewer`; without it the sprites show as letters.
@@ -29,6 +29,8 @@ Read CHANGELOG §43–50 first: what each part does, what was tested without a w
 8. **Structures:** "find a village" (or Layers, then Find the nearest). This checks the server's `locate` reply wording against the regex `LOCATED` in `ui/server.py`. The village is usually far, so the walk uses `moveToXZ`.
 9. **Reveal terrain** (Layers): 256 × 256 first. Check the server's `forceload` replies match `added` / `refused` in `App._reveal`, and how long it takes.
 10. **Stop task** (Windows ends the agent at once; there's no SIGTERM) and **Stop world**.
+
+**First run: 2026-12-14, see CHANGELOG §52** (all ten pass after six fixes; the arrow against F3 in the game is still unchecked).
 
 Put what you find and fix in CHANGELOG.md as a new section (the user wants every change documented with reasons and results).
 

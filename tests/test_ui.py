@@ -190,8 +190,9 @@ class FakeBridge:
                 self._send({"position": bridge.script[0][0] if bridge.script else {"x": 0, "y": 64, "z": 0}})
             def do_POST(self):
                 bridge.calls.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-                pos, err = bridge.script.pop(0) if len(bridge.script) > 1 else bridge.script[0]
-                self._send({"success": err is None, "error": err, "observation": {"position": pos}})
+                pos, err, *events = bridge.script.pop(0) if len(bridge.script) > 1 else bridge.script[0]
+                self._send({"success": err is None, "error": err, "events": events[0] if events else [],
+                            "observation": {"position": pos}})
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.port = self.httpd.server_address[1]
@@ -229,6 +230,22 @@ def test_navigation_reports_failures_honestly():
     stuck = {"type": "Timeout", "message": "Program timed out"}
     _, bridge, nav = _walk([({"x": 5, "y": 64, "z": 0}, stuck)])   # never gets closer
     assert nav[-1]["op"] == "failed" and "stopped getting closer" in nav[-1]["why"] and len(bridge.calls) <= 5
+    # killed while the body was already fighting: the error says "Interrupted", the events say "death"
+    fought = {"type": "Interrupted", "message": "Program stopped early because a zombie attacked."}
+    _, bridge, nav = _walk([({"x": 1, "y": 64, "z": 0}, fought, [{"type": "reflex", "text": "fight"}, {"type": "death", "text": "Bot died"}])])
+    assert nav[-1] == {"op": "failed", "why": "The bot died on the way."} and len(bridge.calls) == 1
+
+
+def test_walks_under_leaves_go_by_x_and_z():
+    """The heightmap's top under trees is the canopy; a bot with moveToXZ walks there by x and z instead."""
+    from ui.server import App
+    cols = {(0, 0): {"name": "dark_oak_leaves", "y": 139, "depth": 0}, (1, 0): {"name": "grass_block", "y": 70, "depth": 0}}
+    terrain = type("T", (), {"column": lambda self, x, z: cols.get((x, z))})()
+    app = type("A", (App,), {"terrain": property(lambda self: terrain)})(mc_port=25999, bridge_port=1)
+    app.bot_status = lambda: {"yaw": 0}                 # a bot with /status, so with moveToXZ
+    assert app.surface_y(0, 0) is None and app.surface_y(1, 0) == 71 and app.surface_y(5, 5) is None
+    app.bot_status = lambda: None                       # an older bot: keep the canopy height (it has no moveToXZ)
+    assert app.surface_y(0, 0) == 140
 
 
 def test_tasks_wait_in_the_queue_behind_a_walk():

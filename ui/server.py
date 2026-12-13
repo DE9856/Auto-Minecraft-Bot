@@ -22,6 +22,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import queue
 import re
 import signal
@@ -261,7 +262,10 @@ class App:
         else:
             proc.send_signal(signal.SIGTERM)  # agent.main finishes the program it is running, then stops
             self.stop_asked = True
-            self.emit("task", "stopping after the current program (press Stop again to kill it now)")
+            if os.name == "nt":   # on Windows SIGTERM is TerminateProcess: the agent ends at once
+                self.emit("task", "stopping now (on Windows the agent can't finish its current program first)")
+            else:
+                self.emit("task", "stopping after the current program (press Stop again to kill it now)")
         return None
 
     # ---- the queue ---------------------------------------------------------------
@@ -449,7 +453,9 @@ class App:
                     continue   # already generated
                 area = f"{t[0] * 16} {t[1] * 16} {t[2] * 16 + 15} {t[3] * 16 + 15}"
                 try:   # the server generates the chunks over the next ticks; saving writes them to the region files
-                    if self._reply(self._console(f"forceload add {area}"), added, refused, 15) is None:
+                    # The server loads (and generates) the whole tile before it replies: about 20 s for a
+                    # new 16 x 16 tile on a laptop, so 15 s wasn't enough (live test, CHANGELOG §52).
+                    if self._reply(self._console(f"forceload add {area}"), added, refused, 120) is None:
                         raise RuntimeError("the server didn't confirm the forceload")
                     deadline, have = time.time() + 120, before[t]
                     while time.time() < deadline and not job["cancel"]:
@@ -507,9 +513,13 @@ class App:
         return None
 
     def surface_y(self, x: int, z: int) -> int | None:
-        """Where the bot would stand on that column: on top of its top block (or on the water)."""
+        """Where the bot would stand on that column: on top of its top block (or on the water).
+        None under tree leaves: the heightmap counts the canopy, which the bot can't stand on from the
+        forest floor, so the walk goes by x and z (moveToXZ) and the pathfinder finds the ground."""
         col = self.terrain.column(x, z) if self.terrain else None
-        return None if col is None else col["y"] + 1
+        if col is None or (col["name"].endswith("_leaves") and self.bot_status() is not None):
+            return None
+        return col["y"] + 1
 
     def navigate(self, x: int, y: int | None, z: int, label: str = "", text: str = "") -> str | None:
         if self.world_status != "on":
@@ -572,13 +582,16 @@ class App:
                 pos = (res.get("observation") or {}).get("position")
                 d = dist(pos) if pos else math.inf
                 self.emit("nav", json.dumps({"op": "progress", "pos": pos, "dist": round(d, 1)}))
-                if res.get("success") or d <= (4 if y is None else 3):
-                    outcome = ("arrived", f"Arrived within {max(d, 0):.0f} blocks.")
-                    break
                 err = res.get("error") or {}
                 kind, msg = err.get("type", ""), str(err.get("message") or "")
-                if kind == "Death":
+                # A death while the body is already fighting keeps the error type "Interrupted", so look at
+                # the program's events too (the bridge always records a "death" event). Checked before
+                # arrival: a respawn near the target isn't arriving.
+                if kind == "Death" or any(ev.get("type") == "death" for ev in res.get("events") or []):
                     outcome = ("failed", "The bot died on the way.")
+                    break
+                if res.get("success") or d <= (4 if y is None else 3):
+                    outcome = ("arrived", f"Arrived within {max(d, 0):.0f} blocks.")
                     break
                 if kind in ("Timeout", "Interrupted") or "took too long" in msg:
                     if d < best - 1.5:   # still getting closer: keep going
