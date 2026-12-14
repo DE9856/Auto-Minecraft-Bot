@@ -1,0 +1,355 @@
+Bot sandbox: Minecraft on host port 25565, bridge on http://127.0.0.1:3100
+[bridge] listening on http://0.0.0.0:3000
+PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114153
+    at new ExtendableError (/app/bot/node_modules/protodef/src/utils.js:63:13)
+    at new PartialReadError (/app/bot/node_modules/protodef/src/utils.js:70:5)
+    at Object.string (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:107:15)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:891:65)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:893:11)
+    at Object.ArmorTrimMaterial (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:898:9)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:503:55)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:506:15)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:518:13)
+    at Object.SlotComponent (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:720:9)
+[perception] loaded 0 remembered blocks for world-seed97531
+[bot] spawned as CraftMindBot on host.docker.internal:25565 (Minecraft 1.21.1)
+[body] on
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15514 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15498 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15360 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15533 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15062 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15469 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15326 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15169 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15510 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15555 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15686 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15606 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15625 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 16527 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15526 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15541 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 17549 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15617 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> Timeout in 52007 ms
+[execute] obtain 2 chicken / craft 12 oak_planks
+[execute] -> success in 2554 ms
+[execute] obtain 1 wooden_sword / craft 1 crafting_table
+[execute] -> success in 2183 ms
+[execute] obtain 1 wooden_sword / place a crafting_table on the ground near the bot
+[execute] -> success in 2070 ms
+[execute] obtain 1 wooden_sword / craft 4 stick
+[execute] -> success in 224 ms
+[execute] obtain 1 wooden_sword / craft 1 wooden_sword
+[execute] -> success in 1993 ms
+[execute] obtain 1 stone_pickaxe / craft 4 oak_planks
+[execute] -> success in 154 ms
+[execute] obtain 1 stone_pickaxe / craft 4 stick
+[execute] -> success in 168 ms
+[execute] obtain 1 stone_pickaxe / craft 1 wooden_pickaxe
+[execute] -> success in 3217 ms
+[execute] obtain 1 stone_pickaxe / mine 3 stone (drops cobblestone)
+[execute] -> Timeout in 27002 ms
+[execute] obtain 1 stone_pickaxe / mine 3 stone (drops cobblestone)
+[execute] -> PrimitiveError in 10041 ms
+[execute] obtain 1 stone_pickaxe / mine 3 stone (drops cobblestone)
+[execute] -> Interrupted in 3456 ms
+[execute] obtain 1 stone_pickaxe / mine 3 stone (drops cobblestone)
+[body] eat: Promise timed out.
+[body] eat: Promise timed out.
+[body] eat: Promise timed out.
+[execute] -> Interrupted in 21885 ms
+[body] eat: Promise timed out.
+[execute] obtain 1 stone_pickaxe / mine 3 stone (drops cobblestone)
+[execute] -> Interrupted in 3216 ms
+[execute] obtain 1 stone_pickaxe / mine 3 stone (drops cobblestone)
+[execute] -> PrimitiveError in 10 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15990 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15552 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 16538 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15045 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15490 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 16016 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15757 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15986 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 17015 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> Interrupted in 9160 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 20969 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 16/20 and no food to eat
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 11606 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 9951 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 913 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 23442 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 13075 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 3291 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 15315 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 8468 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 2999 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 3738 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 2316 ms
+[rest] until healed (max 120 s)
+[rest] -> already healed
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15221 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15487 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15053 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15506 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 33305 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 6130 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 3111 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 19547 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 15272 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 19341 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 15178 ms
+[body] eat: Promise timed out.
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 2626 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 15/20 and no food to eat
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 1438 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 8408 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 4932 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15513 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15585 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15531 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 16544 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15521 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15534 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 17288 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15547 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15545 ms
+[execute] obtain 1 wooden_pickaxe / mine 3 oak_log
+[execute] -> RuntimeError in 15529 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15023 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> Timeout in 20002 ms
+[body] eat: Promise timed out.
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15518 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15967 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15024 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 16477 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15566 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 16060 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15557 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15500 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 17258 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15980 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 16544 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15540 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15022 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 16558 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15551 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15955 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 16299 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15460 ms
+[rest] until day (max 480 s)
+[rest] -> stopped after 480 s
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 16075 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15124 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15556 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15599 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 16015 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15658 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> Timeout in 27003 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> success in 17735 ms
+[execute] obtain 8 cobblestone / craft 12 oak_planks
+[execute] -> success in 585 ms
+[execute] obtain 8 cobblestone / craft 1 crafting_table
+[execute] -> success in 171 ms
+[execute] obtain 8 cobblestone / place a crafting_table on the ground near the bot
+[execute] -> success in 973 ms
+[execute] obtain 8 cobblestone / craft 4 stick
+[execute] -> success in 158 ms
+[execute] obtain 8 cobblestone / craft 1 wooden_pickaxe
+[execute] -> success in 335 ms
+[execute] obtain 8 cobblestone / mine 8 stone (drops cobblestone)
+[execute] -> success in 35441 ms
+[execute] obtain 2 cooked_beef / craft 4 oak_planks
+[execute] -> success in 201 ms
+[execute] obtain 2 cooked_beef / place a crafting_table on the ground near the bot
+[execute] -> success in 227 ms
+[execute] obtain 2 cooked_beef / craft 1 furnace
+[execute] -> success in 580 ms
+[execute] obtain 2 cooked_beef / place a furnace on the ground near the bot
+[execute] -> success in 359 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 18389 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15288 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15179 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15046 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15084 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15042 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15480 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15195 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15483 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15028 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15511 ms
+[execute] obtain 2 cooked_beef / place a crafting_table on the ground near the bot
+[execute] -> success in 750 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 0/20 and no food to eat
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17289 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15559 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15020 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15179 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> Timeout in 20002 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17210 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15087 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15398 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> Interrupted in 18284 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15243 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15447 ms
+[execute] obtain 2 cooked_beef / craft 1 wooden_pickaxe
+[execute] -> PrimitiveError in 110 ms
+[execute] obtain 2 cooked_beef / craft 1 wooden_pickaxe
+[execute] -> success in 1284 ms
+[execute] obtain 2 cooked_beef / mine 7 stone (drops cobblestone)
+[execute] -> Timeout in 47010 ms
+[execute] obtain 2 cooked_beef / mine 7 stone (drops cobblestone)
+[execute] -> Timeout in 47003 ms
+[execute] obtain 2 cooked_beef / craft 1 furnace
+[execute] -> PrimitiveError in 294 ms
+[execute] obtain 2 cooked_beef / craft 1 furnace
+[execute] -> success in 13924 ms
+[execute] obtain 2 cooked_beef / place a furnace on the ground near the bot
+[execute] -> success in 5809 ms
+[rest] until day (max 480 s)
+[rest] -> morning came
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> Timeout in 20049 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15007 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15125 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15482 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17009 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17117 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17478 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17250 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 18460 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17220 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 17019 ms
+[execute] obtain 2 cooked_beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15560 ms
+[bot] disconnected: disconnect.quitting

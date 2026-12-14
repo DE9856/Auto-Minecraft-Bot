@@ -1,0 +1,11 @@
+config,seed,run_id,budget,model,unique_items,tasks_succeeded,tasks_tried,success_rate,attempts_used,deaths,interrupted,timeouts,rejected,reruns,skills,rests,rest_minutes,llm_calls,prompt_tokens,completion_tokens,llm_seconds,task_minutes,best_tool,stop_reason,first_crafting_table,first_wooden_pickaxe,first_stone_pickaxe,first_furnace,first_iron_ingot,first_iron_pickaxe,first_diamond,first_diamond_pickaxe
+full,12345,20261213-154740_full_seed12345,150,qwen3:4b-instruct,22,16,42,0.381,122,0,0,82,2,0,19,1,4.5,255,411210,24787,1074.3,69.3,iron_pickaxe,no tasks left,3,11,14,32,34,35,,
+full,67890,20261213-154740_full_seed67890,150,qwen3:4b-instruct,41,23,30,0.767,150,0,0,21,2,0,27,1,4.5,235,465715,24139,1102.8,58.4,iron_pickaxe,budget used up,4,10,17,60,62,65,,
+full,24680,20261213-154740_full_seed24680,150,qwen3:4b-instruct,31,22,25,0.88,150,0,6,6,2,2,25,0,0.0,215,445449,19348,913.1,45.8,iron_pickaxe,budget used up,3,9,15,26,74,75,,
+full,13579,20261213-154740_full_seed13579,150,qwen3:4b-instruct,14,1,12,0.083,150,1,39,1,1,14,7,13,12.7,189,385763,18215,805.5,65.6,wooden_pickaxe,budget used up,129,131,,,,,,
+full,97531,20261213-154740_full_seed97531,150,qwen3:4b-instruct,20,5,13,0.385,150,1,26,8,0,10,10,6,14.2,189,398230,16828,773.5,64.2,wooden_pickaxe,budget used up,21,27,,108,,,,
+efficient,12345,20261213-205806_efficient_seed12345,150,qwen3:4b-instruct,28,34,45,0.756,150,4,6,15,0,3,0,3,16.3,11,6777,277,23.9,61.7,iron_pickaxe,budget used up,11,17,23,27,53,56,,
+efficient,67890,20261213-205806_efficient_seed67890,150,qwen3:4b-instruct,34,32,35,0.914,127,1,12,12,1,6,0,7,15.9,5,2694,221,18.0,60.7,iron_pickaxe,no tasks left,3,8,15,20,34,36,127,
+efficient,24680,20261213-205806_efficient_seed24680,150,qwen3:4b-instruct,31,31,34,0.912,110,1,5,11,0,3,0,3,16.1,8,3525,403,22.3,55.7,iron_pickaxe,no tasks left,3,8,13,17,32,33,108,
+efficient,13579,20261213-205806_efficient_seed13579,150,qwen3:4b-instruct,42,35,41,0.854,150,3,17,17,0,8,0,34,26.0,0,0,0,0.0,85.5,iron_pickaxe,budget used up,9,14,20,24,55,57,,
+efficient,97531,20261213-205806_efficient_seed97531,150,qwen3:4b-instruct,22,14,29,0.483,124,1,1,3,0,0,0,6,26.9,0,0,0,0.0,90.1,stone_pickaxe,stopped by request (time limit),13,18,22,28,,,,

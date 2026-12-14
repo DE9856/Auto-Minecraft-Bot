@@ -1,0 +1,372 @@
+Bot sandbox: Minecraft on host port 25565, bridge on http://127.0.0.1:3100
+[bridge] listening on http://0.0.0.0:3000
+PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114153
+    at new ExtendableError (/app/bot/node_modules/protodef/src/utils.js:63:13)
+    at new PartialReadError (/app/bot/node_modules/protodef/src/utils.js:70:5)
+    at Object.string (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:107:15)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:891:65)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:893:11)
+    at Object.ArmorTrimMaterial (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:898:9)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:503:55)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:506:15)
+    at eval (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:518:13)
+    at Object.SlotComponent (eval at compile (/app/bot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:720:9)
+[perception] loaded 0 remembered blocks for world-seed13579
+[bot] spawned as CraftMindBot on host.docker.internal:25565 (Minecraft 1.21.1)
+[body] on
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15498 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15085 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15193 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15527 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15208 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 5491 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15226 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 16039 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 16169 ms
+[execute] obtain 1 crafting_table / mine 1 oak_log
+[execute] -> RuntimeError in 15060 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15449 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> Interrupted in 16619 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15340 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15551 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 4940 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15359 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15539 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 16055 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15053 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15114 ms
+[execute] obtain 4 oak_log / mine 8 oak_log
+[execute] -> RuntimeError in 15380 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 16440 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15034 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15018 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15508 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15540 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15004 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15034 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15559 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15526 ms
+[execute] obtain 2 beef / kill cow until you have 2 more beef
+[execute] -> RuntimeError in 15542 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> RuntimeError in 15112 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Timeout in 20003 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 9161 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 21763 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> RuntimeError in 15039 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 19367 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 10803 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 19707 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 5481 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 17214 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 7/20 and no food to eat
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 15207 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 1184 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 5806 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> RuntimeError in 15503 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 16694 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 15242 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 2343 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> RuntimeError in 15552 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> RuntimeError in 15124 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 3791 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 16198 ms
+[execute] obtain 2 beef / mine 1 oak_log
+[execute] -> Interrupted in 15171 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 6/20 and no food to eat
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> Interrupted in 15262 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> Interrupted in 15234 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> Interrupted in 15207 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> Interrupted in 3103 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15277 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15582 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15560 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> Interrupted in 18368 ms
+[execute] obtain 8 cobblestone / mine 3 oak_log
+[execute] -> RuntimeError in 15238 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15547 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15570 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15524 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15491 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15463 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 16099 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15283 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15025 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 16309 ms
+[execute] obtain 4 stick / mine 1 oak_log
+[execute] -> RuntimeError in 15529 ms
+[execute] obtain 1 sand / mine 1 sand
+[execute] -> success in 1466 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 22103 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15518 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15597 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15622 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15558 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15545 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 21907 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15228 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 16347 ms
+[execute] obtain 4 oak_log / mine 4 oak_log
+[execute] -> RuntimeError in 15217 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 21694 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15476 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15586 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 16446 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15553 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15583 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15108 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15461 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15467 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15532 ms
+[rest] until day (max 480 s)
+[rest] -> stopped after 480 s
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15522 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15521 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15483 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15548 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15051 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15192 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15074 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15198 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15497 ms
+[execute] obtain 1 stone_pickaxe / mine 4 oak_log
+[execute] -> RuntimeError in 15490 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15552 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15563 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15164 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 29161 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15170 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15532 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 17298 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15034 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 27126 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 2008 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15503 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 15236 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 9/20 and no food to eat
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15129 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15494 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15519 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15521 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15136 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15508 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15499 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15037 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 27574 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 17125 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 8/20 and no food to eat
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15522 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15522 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 2048 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 3339 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 10525 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 3424 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 15868 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 4146 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> Interrupted in 9542 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> RuntimeError in 15137 ms
+[execute] obtain 8 stone / mine 4 oak_log
+[execute] -> success in 23538 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 4/20 and no food to eat
+[execute] obtain 8 stone / craft 16 oak_planks
+[execute] -> success in 908 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 4/20 and no food to eat
+[execute] obtain 8 stone / craft 4 stick
+[execute] -> success in 252 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 4/20 and no food to eat
+[execute] obtain 8 stone / craft 1 crafting_table
+[execute] -> success in 287 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 4/20 and no food to eat
+[execute] obtain 8 stone / place a crafting_table on the ground near the bot
+[execute] -> success in 1232 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 4/20 and no food to eat
+[execute] obtain 8 stone / craft 1 wooden_pickaxe
+[execute] -> success in 336 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 4/20 and no food to eat
+[execute] obtain 8 stone / mine 16 stone (drops cobblestone)
+[execute] -> Interrupted in 42143 ms
+[execute] obtain 8 stone / mine 16 stone (drops cobblestone)
+[execute] -> Interrupted in 713 ms
+[execute] obtain 8 stone / mine 16 stone (drops cobblestone)
+[execute] -> Interrupted in 716 ms
+[execute] obtain 8 stone / mine 16 stone (drops cobblestone)
+[execute] -> Interrupted in 8168 ms
+[rest] until day (max 480 s)
+[body] can't hide: dirt is too slow to dig
+[body] can't hide: orange_terracotta is too slow to dig
+[body] can't hide: orange_terracotta is too slow to dig
+[rest] -> morning came
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> Interrupted in 14931 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15159 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15394 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15108 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15213 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 16314 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15489 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15319 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15589 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15530 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 16057 ms
+[rest] until healed (max 120 s)
+[rest] -> can't heal: food 7/20 and no food to eat
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15538 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15526 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15066 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 16020 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15030 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15623 ms
+[execute] obtain 1 wooden_sword / mine 2 oak_log
+[execute] -> RuntimeError in 15136 ms
+[bot] disconnected: disconnect.quitting

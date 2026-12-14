@@ -1403,3 +1403,31 @@ Seed 67890's lower land/water score is mostly narrow rivers, which 4-block cells
 - seed 12345's spawn cell from the real program (skipped if it isn't built).
 
 Nothing in `agent/` or `bot/src` changed, and the bot learns nothing from the prediction.
+
+
+## 54. 2026-12-14: `full` vs `efficient` results (the §42 queue)
+
+The queue restarted after the power cut (§42; `queue-20261213b.log`) finished at 02:53: 10 runs, the same code (`df7f170999d4`), the same model (`qwen3:4b-instruct`), 5 seeds, budget 150, 90 min per run. Analysis: `eval/results/analysis-20261214-efficient/` (`summary.md`, `significance.md`, charts).
+
+| | `full` | `efficient` |
+|---|---|---|
+| Tasks succeeded | 13.4 (1–23) | **29.2 (14–35)** |
+| Success rate | 50% | **78%** |
+| Unique items | 25.6 | 31.4 |
+| Iron pickaxe | 3/5 seeds, mean attempt 58 | **4/5 seeds, mean attempt 46** |
+| Diamond | 0/5 | **2/5** (attempt 108–127) |
+| Deaths | **0.4** | 2.0 |
+| LLM calls per run | 216.6 | **4.8** |
+| Minutes per run | 60.7 | 70.7 |
+
+Per seed (tasks): 12345 16 → 34, 67890 23 → 32, 24680 22 → 31, **13579 (desert) 1 → 35 (with an iron pickaxe)**, 97531 (desert) 5 → 14.
+
+**Significance** (exact tests, 5 seeds): `efficient` did more tasks on **all 5 seeds**. The paired sign-flip p is 0.0625, the smallest value possible with 5 seeds, and Mann-Whitney gives p = 0.056. The success rate also improved on 5/5 seeds (paired p 0.0625). This is the strongest and most consistent difference in the project, but it still doesn't reach p < 0.05; that would take more seeds. Deaths went up on 4 of 5 seeds (p 0.079/0.125). A note on how to read this: in `efficient`, the bot does more and spends longer underground.
+
+**Caveats for the report:**
+- The two configs differ in several ways at once: templates, the tech-tree curriculum, JSON actions, and the skill library off. "Tasks succeeded" counts tasks from different curricula, so the tech-tree milestones (first iron pickaxe, diamond) are the fairer comparison, and they point the same way.
+- One `efficient` run (97531) hit the 90 min time limit after 124 of 150 attempts, which only understates `efficient` there.
+- The desert result reverses the earlier finding that deserts are a floor for every config (§34–35). Why (tree-finding in the templates, the bot fixes of §40–41) still needs a look in the logs before it goes in the report.
+- One run per seed per config.
+
+**Next:** add an "efficient mode" section to `docs/report/report.md` with these numbers, after checking in the logs why `efficient` copes in the desert. (The command page work of §43–53 was tested live on Windows in §52 and merged into `master` with these results.)

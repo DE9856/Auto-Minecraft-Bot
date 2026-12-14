@@ -1,0 +1,87 @@
+Run smoke-20261213_efficient_seed12345: model=qwen3:4b-instruct planner=recipe body=on budget=20 -> /home/deepesh/Desktop/craftmind/logs/smoke-20261213_efficient_seed12345
+
+== Task 1: obtain 4 dark_oak_log (tech_tree)
+   plan: mine 4 dark_oak_log
+  - mine 4 dark_oak_log
+    [OK ] attempt 1: dark_oak_log: 0 -> 4 (needed +4)
+   => SUCCESS: has 4 dark_oak_log (needed 4) (1 attempts, 57.2s, budget left 19)
+
+== Task 2: obtain 1 crafting_table (tech_tree)
+   plan: craft 4 dark_oak_planks | craft 1 crafting_table
+  - craft 4 dark_oak_planks
+    [OK ] attempt 1: dark_oak_planks: 0 -> 4 (needed +4)
+  - craft 1 crafting_table
+    [OK ] attempt 1: crafting_table: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 crafting_table (needed 1) (2 attempts, 1.0s, budget left 17)
+
+== Task 3: obtain 4 stick (tech_tree)
+   plan: craft 4 dark_oak_planks | craft 4 stick
+  - craft 4 dark_oak_planks
+    [OK ] attempt 1: dark_oak_planks: 0 -> 4 (needed +4)
+  - craft 4 stick
+    [OK ] attempt 1: stick: 0 -> 4 (needed +4)
+   => SUCCESS: has 4 stick (needed 4) (2 attempts, 0.9s, budget left 15)
+
+== Task 4: obtain 1 wooden_pickaxe (tech_tree)
+   plan: craft 4 dark_oak_planks | place a crafting_table on the ground near the bot | craft 1 wooden_pickaxe
+  - craft 4 dark_oak_planks
+    [OK ] attempt 1: dark_oak_planks: 2 -> 6 (needed +4)
+  - place a crafting_table on the ground near the bot
+    [OK ] attempt 1: a crafting_table is placed nearby
+  - craft 1 wooden_pickaxe
+    [OK ] attempt 1: wooden_pickaxe: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 wooden_pickaxe (needed 1) (3 attempts, 1.9s, budget left 12)
+
+== Task 5: obtain 1 wooden_sword (tech_tree)
+   plan: craft 1 wooden_sword
+  - craft 1 wooden_sword
+    [OK ] attempt 1: wooden_sword: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 wooden_sword (needed 1) (1 attempts, 0.5s, budget left 11)
+
+== Task 6: obtain 8 cobblestone (tech_tree)
+   plan: mine 8 stone (drops cobblestone)
+  - mine 8 stone (drops cobblestone)
+    [OK ] attempt 1: cobblestone: 0 -> 9 (needed +8)
+   => SUCCESS: has 9 cobblestone (needed 8) (1 attempts, 41.1s, budget left 10)
+
+== Task 7: obtain 1 stone_pickaxe (tech_tree)
+   plan: craft 4 dark_oak_planks | craft 4 stick | craft 1 stone_pickaxe
+  - craft 4 dark_oak_planks
+    [OK ] attempt 1: dark_oak_planks: 1 -> 5 (needed +4)
+  - craft 4 stick
+    [OK ] attempt 1: stick: 1 -> 5 (needed +4)
+  - craft 1 stone_pickaxe
+    [OK ] attempt 1: stone_pickaxe: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 stone_pickaxe (needed 1) (3 attempts, 6.5s, budget left 7)
+
+== Task 8: obtain 1 stone_axe (tech_tree)
+   plan: craft 1 stone_axe
+  - craft 1 stone_axe
+    [OK ] attempt 1: stone_axe: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 stone_axe (needed 1) (1 attempts, 0.5s, budget left 6)
+
+== Task 9: obtain 1 stone_sword (tech_tree)
+   plan: craft 1 stone_sword
+  - craft 1 stone_sword
+    [OK ] attempt 1: stone_sword: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 stone_sword (needed 1) (1 attempts, 0.5s, budget left 5)
+
+== Task 10: obtain 1 furnace (tech_tree)
+   plan: mine 7 stone (drops cobblestone) | craft 1 furnace
+  - mine 7 stone (drops cobblestone)
+    [OK ] attempt 1: cobblestone: 1 -> 9 (needed +7)
+  - craft 1 furnace
+    [OK ] attempt 1: furnace: 0 -> 1 (needed +1)
+   => SUCCESS: has 1 furnace (needed 1) (2 attempts, 27.7s, budget left 3)
+
+== Task 11: obtain 3 stone_pickaxe (tech_tree: packing for a trip underground (coal))
+   plan: mine 5 stone (drops cobblestone) | craft 4 stick | craft 2 stone_pickaxe
+  - mine 5 stone (drops cobblestone)
+    [OK ] attempt 1: cobblestone: 1 -> 6 (needed +5)
+  - craft 4 stick
+    [OK ] attempt 1: stick: 0 -> 4 (needed +4)
+  - craft 2 stone_pickaxe
+    [OK ] attempt 1: stone_pickaxe: 1 -> 3 (needed +2)
+   => SUCCESS: has 3 stone_pickaxe (needed 3) (3 attempts, 31.7s, budget left 0)
+
+Done: 11/11 tasks, 20/20 attempts, programs: 20 from templates + 0 from the LLM, LLM 0 calls / 0.0s. Logs: /home/deepesh/Desktop/craftmind/logs/smoke-20261213_efficient_seed12345
