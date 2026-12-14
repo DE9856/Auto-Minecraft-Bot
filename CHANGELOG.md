@@ -1431,3 +1431,50 @@ Per seed (tasks): 12345 16 → 34, 67890 23 → 32, 24680 22 → 31, **13579 (de
 - One run per seed per config.
 
 **Next:** add an "efficient mode" section to `docs/report/report.md` with these numbers, after checking in the logs why `efficient` copes in the desert. (The command page work of §43–53 was tested live on Windows in §52 and merged into `master` with these results.)
+
+## 55. 2026-12-14: your own player is made operator in every play world
+
+**Why.** Each play world (the command page's Start world, `scripts/play.py`) is a new server folder, and a Fresh start deletes it, so being op (for `/gamemode`, `/tp` and so on while watching) had to be set by hand each time.
+
+**What.** A new `.env` setting, `PLAY_OPS` (comma-separated Minecraft names; also read from the environment). The name goes in `.env`, which is not committed, so the shared repo doesn't carry anyone's username; `.env.example` documents it (empty by default). Names that aren't valid player names (`[A-Za-z0-9_]{3,16}`) are skipped. The experiment runner's server (`start_server.sh`, `eval/run_experiment.py`) is unchanged.
+
+**First version: wrong player opped.** It sent `op <name>` to the console once the server was up. The log said "Made <name> a server operator", but in game every op command gave "Unknown or incomplete command". The console's `op` looks the name up at Mojang: a paid account with that name exists, so it opped that account's UUID. On this offline-mode server the player logs in with the offline UUID, a version-3 UUID of `OfflinePlayer:<name>`, so the op entry belonged to someone else.
+
+**Fix.** `World.start()` now writes `ops.json` itself before starting the server (`write_ops`, level 4, `offline_uuid(name)`), replacing any entry with the same name (so the wrong one from the first version goes) and keeping the others. Only when `online_mode` is false; with online mode the real UUIDs aren't ours to compute. New `tests/test_play_ops.py` (3 tests; the offline UUID is checked against the bot's UUID the server stored in `world/playerdata`); 143 tests pass.
+
+**Result.** Restarted the page server and the seed 12345 world: `ops.json` holds the name with its offline UUID, the one the player logged in with. Stopping the page server with a plain `kill` also shut down its world, bot container and agent, so the SIGTERM handling in `ui/server.py` works.
+
+## 56. 2026-12-14: one command turns everything on (`start.sh`, `start.bat`)
+
+**Why.** Using the command page took three steps by hand: start Ollama (it isn't a service on the Fedora laptop), start `ui.server`, open the browser. And processes started in the background kept running after the browser was closed.
+
+**What.** `start.sh` (Linux, macOS) and `start.bat` (Windows, double-click) at the repo root run `scripts/launch.py` with the venv's Python. It:
+1. Warns if Docker isn't installed or running (the page still opens; a world can't start).
+2. Starts `ollama serve` if `LOCAL_MODEL_URL` (from the environment, `.env`, or `localhost:11434`) doesn't answer, in its own process group, logging to `logs/ui-dev/ollama.log`; warns if `DEV_MODEL` isn't pulled.
+3. Starts the page (`ui.server`), copies its output to the terminal and to `logs/ui-dev/launch-<time>.log`, and opens it in the browser (`--no-browser` to skip, `--port` for another port).
+It does not start a world (the user's choice): that stays a button on the page. If the page is already running, it only opens it.
+
+**Shutting down.** Ctrl+C or closing the terminal stops the page, which stops the world, bot container and task it started (the SIGTERM handling added to `ui/server.py`), then Ollama, but only if the launcher started it. On Linux and macOS the page runs in its own session, so only the launcher gets the signal and the page gets exactly one SIGTERM. Otherwise closing the terminal would send the page a SIGHUP, which kills it without stopping the server and the container. If the terminal is gone, the page's output keeps going to the log. On Windows, Ctrl+C reaches the page directly and the launcher waits for it.
+
+**Result (Linux).** From nothing running: Ollama up in 5 s, the page in 1 s more. Ctrl+C: page and Ollama stopped, nothing left. With a world on (1 container, 1 server Java process), SIGHUP to the launcher (as when the terminal closes): everything stopped in 2 s, 0 containers and 0 Java left. `start.bat` has not been run on Windows yet.
+
+## 57. 2026-12-14: `docs/CraftMind_explained.pdf`, the whole project explained for presenting
+
+**Why.** The user is presenting the project tomorrow (Agentic AI class) and wanted one document that explains every part properly, with visuals.
+
+**What.** A 23-page PDF built by `docs/report/build_explainer_pdf.py` (reportlab + matplotlib from a separate venv, like the history PDF; instructions are at the top of the script). Sections:
+1. the project in one page;
+2. agentic AI concepts mapped to the modules that implement them;
+3. background (Minecraft, Voyager, ReAct, Reflexion) and a timeline;
+4. architecture (diagram, the four processes, the bridge);
+5. the agent loop (diagram, a worked example) and each component (perception, primitives, curriculum, planner, prompt, static checks, self-correction, verifier, skill library, reactive body, sandbox);
+6. efficient mode;
+7. evaluation design;
+8. results with charts;
+9. the command page with a screenshot;
+10. tools and the repository map;
+11. limitations and lessons;
+12. presenting it: a slide order, a demo checklist and likely questions;
+13. glossary and references.
+
+Diagrams and charts are drawn by the script. The numbers come from `eval/results/analysis-final` (§35) and `analysis-20261214-efficient` (§54). The code examples (a static-check rejection, two self-corrections, a JSON-actions call) are real attempts from the run logs. The screenshot is `.impeccable/review/live-1920.png`: the real page, with states fed to a test tab (§46). It uses Open Sans and Liberation Mono when they are installed, otherwise the PDF built-in fonts.

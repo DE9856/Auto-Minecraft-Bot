@@ -868,6 +868,8 @@ def main() -> int:
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(app))
     httpd.daemon_threads = True
     print(f"CraftMind commands: http://127.0.0.1:{args.port}  (Ctrl+C stops everything it started)", flush=True)
+    # A plain kill (SIGTERM) must also stop the world it started; otherwise its server and bot keep running unseen.
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

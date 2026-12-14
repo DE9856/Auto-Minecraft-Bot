@@ -17,14 +17,17 @@ Everything it started is stopped at the end (or on Ctrl+C).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 
 import yaml
@@ -37,6 +40,41 @@ IMAGE = "craftmind-sandbox"
 
 def say(msg: str) -> None:
     print(f"[play {time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def play_ops() -> list[str]:
+    """Players to make operator in every play world: PLAY_OPS (comma-separated names) from the environment or .env.
+    Kept out of git on purpose: it's your own Minecraft name. Names that aren't valid player names are skipped."""
+    value = os.environ.get("PLAY_OPS")
+    if value is None and (ROOT / ".env").exists():
+        for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+            if line.startswith("PLAY_OPS="):
+                value = line.split("=", 1)[1].split("#", 1)[0]
+    return [n for n in (value or "").replace(" ", "").split(",") if re.fullmatch(r"[A-Za-z0-9_]{3,16}", n)]
+
+
+def offline_uuid(name: str) -> str:
+    """The UUID an offline-mode server gives a player: a version-3 UUID of "OfflinePlayer:<name>" (as Java's
+    UUID.nameUUIDFromBytes). The console's `op <name>` can't be used for this: it looks the name up at Mojang and,
+    if a paid account has that name, ops that account's UUID instead, which isn't the player who logs in."""
+    h = bytearray(hashlib.md5(f"OfflinePlayer:{name}".encode()).digest())
+    h[6] = h[6] & 0x0F | 0x30
+    h[8] = h[8] & 0x3F | 0x80
+    return str(uuid.UUID(bytes=bytes(h)))
+
+
+def write_ops(home: Path, names: list[str]) -> None:
+    """Put the names in home/ops.json (level 4) before the server starts, keeping other entries but replacing any
+    earlier entry with the same name (an old one may carry a wrong, online UUID)."""
+    path = home / "ops.json"
+    try:
+        ops = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    except ValueError:
+        ops = []
+    lower = {n.lower() for n in names}
+    ops = [o for o in ops if str(o.get("name", "")).lower() not in lower]
+    ops += [{"uuid": offline_uuid(n), "name": n, "level": 4, "bypassesPlayerLimit": False} for n in names]
+    path.write_text(json.dumps(ops, indent=2) + "\n", encoding="utf-8")
 
 
 def find_java(given: str | None) -> str:
@@ -132,6 +170,10 @@ class World:
             f"level-seed={self.seed}", "level-name=world", f"server-port={self.port}", f"server-ip={self.host}",
             "spawn-protection=0", "max-players=5", "view-distance=8", "simulation-distance=8",
             f"motd=CraftMind ({self.version}, seed {self.seed})"]) + "\n")
+        ops = play_ops()
+        if ops and not game["online_mode"]:   # online mode: the real UUIDs aren't ours to compute; op by hand there
+            write_ops(home, ops)
+            say(f"operator: {', '.join(ops)}")
 
         ready = threading.Event()
         say(f"server {self.version}, seed {self.seed}, port {self.port}")
